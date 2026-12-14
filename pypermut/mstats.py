@@ -261,8 +261,7 @@ def f_oneway(C, list_meas):
     Parameters
     ----------
     C : array, shape (n_meas, n_vars)
-        The vertical concatenation of groups of measurements, already centered
-        for each variable.
+        The vertical concatenation of groups of measurements.
     list_meas : list of int
         Number of measurements for each group.
 
@@ -271,6 +270,7 @@ def f_oneway(C, list_meas):
     F : array, shape (n_vars,)
         The statistics F between variables of groups.
     """
+    C = helpers.center(C)
     # indices of each group after vertical concatenation
     list_inds = helpers.get_list_ind_meas(list_meas)
     n_groups = len(list_meas)

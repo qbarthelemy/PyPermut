@@ -172,13 +172,10 @@ def test_permutation_unpaired_samples_best(n1, n2):
         "Student t-test ind: null distribution should contain "
         "(n1+n2)!/(n1!n2!) statistics."
     )
-    # TODO: assert p-value
-    # NOT DONE, because percentileofscore randomly detects the presence of stat
-    # of null permutation in vector dist...
-    # assert np.isclose(p[0], 1./max_perms, atol=1e-9), (
-    #     "Student t-test ind: best permutation case should give p-value of "
-    #     "exactly 1/((n1+n2)!/(n1!n2!))."
-    # )
+    assert np.isclose(p[0], 1./max_perms, atol=1e-9), (
+        "Student t-test ind: best permutation case should give p-value of "
+        "exactly 1/((n1+n2)!/(n1!n2!))."
+    )
 
     # use a Mann-Whitney permutation U test for unpaired samples with all
     # possible permutations: it should give a p-value of exactly
