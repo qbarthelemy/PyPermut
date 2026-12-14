@@ -64,7 +64,7 @@ def pvals_to_stars(
     """
     if len(p_thresholds) != len(p_notations) - 1:
         raise ValueError(
-            "Input p_thresholds must have one element less than p_thresholds: "
+            "Input p_thresholds must have one element less than p_notations: "
             "p_thresholds is of length {} while p_notations is {}."
             .format(len(p_thresholds), len(p_notations))
         )

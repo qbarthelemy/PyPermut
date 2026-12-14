@@ -2,7 +2,7 @@
 
 [![Code PythonVersion](https://img.shields.io/badge/python-3.9+-blue)](https://img.shields.io/badge/python-3.9+-blue)
 [![Tests](https://github.com/qbarthelemy/PyPermut/actions/workflows/testing.yml/badge.svg?branch=main&event=push)](https://github.com/qbarthelemy/pypermut/actions)
-[![License](https://img.shields.io/badge/licence-BSD--3--Clause-green)](https://img.shields.io/badge/license-BSD--3--Clause-green)
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-green)](https://img.shields.io/badge/license-BSD--3--Clause-green)
 [![Country](https://img.shields.io/badge/made%20in-France-blue)](https://img.shields.io/badge/made%20in-France-blue)
 
 PyPermut is a Python package implementing permutation tests, for statistics and
@@ -17,7 +17,7 @@ In a nutshell, this package extends some parametric and non-parametric
 into permutation tests for multivariate samples, allowing the computation of
 exact p-values and the correction for multiple tests.
 
-Futhermore, this package offers several functions for machine learning, like a
+Furthermore, this package offers several functions for machine learning, like a
 generic permutation test for any metric based on the predictions of a model
 (for eg, AUROC, AUPR, negative log-likelihood, etc).
 

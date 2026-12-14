@@ -38,7 +38,7 @@ def permutation_corr(
         representing different variables.
     x : None | array_like, shape (n_meas,), default=None
         Another sample, same number of measurements as Y. By default, it is a
-        monotonous vector giving a longitudinal test. When x is a time vector,
+        monotonic vector giving a longitudinal test. When x is a time vector,
         the null hypothesis is that there is no time effect in measures.
     n : int | "all", default=10000
         Number of permutations for the permutation test.
@@ -81,7 +81,7 @@ def permutation_corr(
     n_meas = Y.shape[0]
 
     if x is None:
-        x = np.arange(n_meas)  # monotonous vector
+        x = np.arange(n_meas)  # monotonic vector
     else:
         x = np.asarray(x)
         if x.ndim != 1 or x.shape[0] != n_meas:
