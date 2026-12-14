@@ -223,8 +223,7 @@ def permute_unpaired_samples(
     """
     # number of measurements for each sample / group
     list_meas = helpers.get_list_meas(X)
-    C = np.concatenate(X, axis=0).astype(float)
-    C -= C.mean(axis=0, keepdims=True)  # centering improves num. stability
+    C = helpers.center(np.concatenate(X, axis=0))
     n_meas = C.shape[0]
 
     n_perms_max = count_permutations_unpaired_samples(list_meas)

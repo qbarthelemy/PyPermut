@@ -230,3 +230,22 @@ def check_permutations(n_perms_requested, n_perms_max, with_replacement):
             with_replacement = True
 
     return perms, n_perms, with_replacement
+
+
+def center(X, axis=0):
+    """Center data along an axis, to improve numerical stability.
+
+    Parameters
+    ----------
+    X : array_like
+        Data.
+    axis : int, default=0
+        Axis along which data are centered.
+
+    Returns
+    -------
+    X_centered : ndarray of float
+        Centered data, with same shape as X.
+    """
+    X = np.asarray(X, dtype=float)
+    return X - X.mean(axis=axis, keepdims=True)
