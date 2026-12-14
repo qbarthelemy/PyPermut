@@ -1,16 +1,17 @@
 """Miscellaneous functions."""
 
-from matplotlib import pyplot as plt
 import numpy as np
 
 
-def perc_to_pval(perc, side):
-    """Transform percentile into p-value, depending on the side of the test.
+def val_to_pval(val, dist, side):
+    """Transform a value into p-value, depending on the side of the test.
 
     Parameters
     ----------
-    perc : float
-        Percentile of the observed statistic, in [0, 100].
+    val : float
+        Observed value.
+    dist : array, shape (n,)
+        Distribution.
     side : string
         Side of the test:
 
@@ -21,19 +22,15 @@ def perc_to_pval(perc, side):
     Returns
     -------
     pval : float
-        The p-value associated to the statistic.
+        The p-value associated to the value.
     """
-    if not 0 <= perc <= 100:
-        raise ValueError(
-            f"Input percentile={perc} must be included in [0, 100]."
-        )
-
+    dist = np.asarray(dist)
     if side in ["left", "lower", "less"]:
-        pval = perc / 100
+        pval = np.mean(dist <= val)
     elif side in ["two", "double", "two-sided"]:
-        pval = 2 * min(perc / 100, (100 - perc) / 100)
+        pval = min(1., 2 * min(np.mean(dist <= val), np.mean(dist >= val)))
     elif side in ["right", "upper", "greater"]:
-        pval = (100 - perc) / 100
+        pval = np.mean(dist >= val)
     else:
         raise ValueError(f"Invalid value for side={side}.")
 
@@ -152,7 +149,7 @@ def plot_pairwise_results(ax, names, pvals):
             unravel_inds.append([i, j])
 
     # plot square matrix
-    ax.matshow(np.zeros((n_names, n_names)), cmap=plt.cm.Blues)
+    ax.matshow(np.zeros((n_names, n_names)), cmap="Blues")
     tick_marks = np.arange(n_names) + 0.5
     ax.set_xticks(tick_marks)
     ax.set_xticklabels([])

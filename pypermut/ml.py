@@ -5,9 +5,9 @@ using np.random.seed().
 """
 
 import numpy as np
-from scipy.stats import percentileofscore
 
-from .misc import perc_to_pval
+from .helpers import check_n_permutations
+from .misc import val_to_pval
 
 
 def permutation_metric(y_true, y_score, func, *, n=10000, side="right"):
@@ -61,6 +61,7 @@ def permutation_metric(y_true, y_score, func, *, n=10000, side="right"):
             .format(y_true.shape, y_score.shape)
         )
     n_samples = y_true.shape[0]
+    check_n_permutations(n)
 
     # under the null hypothesis, sample the metric distribution
     null_dist = np.empty(n, dtype=float)
@@ -70,8 +71,7 @@ def permutation_metric(y_true, y_score, func, *, n=10000, side="right"):
 
     # compute the real metric
     m = func(y_true, y_score)
-    perc = percentileofscore(null_dist, m, kind="strict")
-    pval = perc_to_pval(perc, side)
+    pval = val_to_pval(m, null_dist, side)
 
     return m, pval
 
