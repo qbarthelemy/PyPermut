@@ -15,7 +15,7 @@ def pearsonr(xY):
     Parameters
     ----------
     xY : array, shape (n_meas, 1 + n_vars)
-        The horizontal concatenation of y and Y.
+        The horizontal concatenation of x and Y.
 
     Returns
     -------
@@ -346,14 +346,13 @@ def friedmanchisquare(Data):
     """
     n_meas, n_groups, n_vars = Data.shape
 
-    ranked = np.apply_along_axis(stats.rankdata, 1, Data)
-    reps = np.apply_along_axis(stats.find_repeats, 1, ranked)
-    repnums = reps[:, 1, ...]
+    ranked = stats.rankdata(Data, axis=1)
 
-    ties = np.zeros(n_vars)
-    for i in range(n_meas):
-        for t in repnums[i]:
-            ties += t * (t*t - 1)
+    # tie correction: for each measure and variable, sum of t**3 - t over
+    # groups of t tied values. Each element of a group of size t contributes
+    # t**2 - 1, where t is the number of values equal to it (itself included)
+    n_equal = np.sum(ranked[:, :, np.newaxis] == ranked[:, np.newaxis], axis=2)
+    ties = np.sum(n_equal**2 - 1, axis=(0, 1))
     c = 1 - ties / (n_groups * (n_groups*n_groups - 1) * n_meas)
 
     ssbn = np.sum(ranked.sum(axis=0)**2, axis=0)

@@ -21,11 +21,11 @@ classifiers = [
     "Topic :: Statistics",
     "Topic :: Machine Learning",
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 dependencies = [
-    "numpy >= 1.16.5",
-    "scipy >= 1.6.0",
-    "matplotlib >= 3.0.1",
+    "numpy >= 2.0.0",
+    "scipy >= 1.17",
+    "matplotlib",
 ]
 
 [project.optional-dependencies]
