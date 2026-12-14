@@ -9,11 +9,11 @@ setup_kwargs = {
     'url': 'https://github.com/qbarthelemy/PyPermut',
     'packages': ['pypermut'],
     'platforms': 'any',
-    'python_requires': '>=3.9,<4.0',
+    'python_requires': '>=3.11',
     'install_requires': [
-        'matplotlib>=3.0.0',
-        'numpy>=1.16.5',
-        'scipy>=1.6.0,<1.17.0',
+        'matplotlib',
+        'numpy>=2.0.0',
+        'scipy>=1.17.0',
     ],
     'extras_require': {
         'docs': [
