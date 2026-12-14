@@ -13,7 +13,6 @@ def correct_bonferroni(p_vals, n_tests=None):
     ----------
     p_vals : array, shape (n_vals,)
         The p-values.
-
     n_tests : None | int, default=None
         Number of tests. If None, n_tests is set to n_vals.
 
@@ -26,6 +25,7 @@ def correct_bonferroni(p_vals, n_tests=None):
     ----------
     .. [1] https://en.wikipedia.org/wiki/Bonferroni_correction
     """
+    p_vals = np.asarray(p_vals)
     if n_tests is None:
         n_tests = len(p_vals)
     return p_vals * n_tests
@@ -50,6 +50,7 @@ def correct_holm(p_vals):
     ----------
     .. [1] https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method
     """
+    p_vals = np.asarray(p_vals)
     n_tests = len(p_vals)
     sortind = np.argsort(p_vals)
     p_vals = np.take(p_vals, sortind)

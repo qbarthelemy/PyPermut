@@ -1,5 +1,6 @@
 """Helpers."""
 
+from numbers import Integral
 import sys
 
 import numpy as np
@@ -177,10 +178,13 @@ def check_n_permutations(n_permutations):
     n_permutations : int
         Number of permutations for the permutation test.
     """
-    if not isinstance(n_permutations, int):
-        raise ValueError("Parameter n_perms_requested must be an integer.")
+    if not isinstance(n_permutations, Integral):
+        raise ValueError(
+            "Parameter n_permutations must be an integer. "
+            f"Got {type(n_permutations)}."
+        )
     if n_permutations < 1:
-        raise ValueError("Parameter n_perms_requested must be at least 1.")
+        raise ValueError("Parameter n_permutations must be at least 1.")
 
 
 def check_permutations(n_perms_requested, n_perms_max, with_replacement):
@@ -206,6 +210,9 @@ def check_permutations(n_perms_requested, n_perms_max, with_replacement):
         Boolean for the chosen bootstrap strategy: with replacement, or without
         replacement.
     """
+    if n_perms_requested != "all":
+        check_n_permutations(n_perms_requested)
+
     if n_perms_requested == "all" or n_perms_requested >= n_perms_max:
         # => exact test, with all permutations
         perms = range(0, n_perms_max)  # from 0, to include null permutation
@@ -213,8 +220,6 @@ def check_permutations(n_perms_requested, n_perms_max, with_replacement):
         with_replacement = False
 
     else:
-        check_n_permutations(n_perms_requested)
-
         n_perms = n_perms_requested
         if not with_replacement and n_perms_max < sys.maxsize:
             # => permutation test, using bootstrap without replacement

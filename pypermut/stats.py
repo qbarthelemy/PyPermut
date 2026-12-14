@@ -62,9 +62,9 @@ def permutation_corr(
 
     Returns
     -------
-    Rstats : array of float, shape (n_vars,)
+    Rstats : array, shape (n_vars,)
         The correlation coefficients between variables of X and y.
-    pvals : array of float, shape (n_vars,)
+    pvals : array, shape (n_vars,)
         The p-values computed from Rmax distribution of permuted measurements.
     Rmax : array, shape (n_perms,)
         The Rmax distribution sampled under null hypothesis.
@@ -203,9 +203,9 @@ def permutation_ttest_rel(
 
     Returns
     -------
-    tstats : array of int, shape (n_vars,)
+    tstats : array, shape (n_vars,)
         The t statistics between variables of X and Y.
-    pvals : array of float, shape (n_vars,)
+    pvals : array, shape (n_vars,)
         The p-values computed from tmax distribution of permuted measurements,
         for right-sided tests.
     tmax : array, shape (n_perms,)
@@ -293,9 +293,9 @@ def permutation_ttest_ind(
 
     Returns
     -------
-    tstats : array of int, shape (n_vars,)
+    tstats : array, shape (n_vars,)
         The t statistics between variables of X and Y.
-    pvals : array of float, shape (n_vars,)
+    pvals : array, shape (n_vars,)
         The p-values computed from tmax distribution of permuted measurements,
         for right-sided tests.
     tmax : array, shape (n_perms,)
@@ -385,9 +385,9 @@ def permutation_wilcoxon(
 
     Returns
     -------
-    Tstat : array of int, shape (n_vars,)
+    Tstat : array, shape (n_vars,)
         The T statistics between variables of X and Y.
-    pvals : array of float, shape (n_vars,)
+    pvals : array, shape (n_vars,)
         The p-values computed from Tmin distribution of permuted measurements,
         for left-sided tests.
     Tmin : array, shape (n_perms,)
@@ -463,10 +463,10 @@ def permutation_mannwhitneyu(
 
     Returns
     -------
-    Ustat : array of int, shape (n_vars,)
+    Ustat : array, shape (n_vars,)
         The U statistics between variables of X and Y.
         Warning: these statistics U are not computed like scipy.stats.mannwhitneyu.
-    pvals : array of float, shape (n_vars,)
+    pvals : array, shape (n_vars,)
         The p-values computed from Umin distribution of permuted measurements,
         for left-sided tests.
     Umin : array, shape (n_perms,)
@@ -528,9 +528,9 @@ def permutation_f_oneway(*X, n=10000, return_dist=False):
 
     Returns
     -------
-    Fstats : array of float, shape (n_vars,)
+    Fstats : array, shape (n_vars,)
         The F statistics between variables of samples.
-    pvals : array of float, shape (n_vars,)
+    pvals : array, shape (n_vars,)
         The p-values computed from Fmax distribution of permuted measurements.
     Fmax : array, shape (n_perms,)
         The Fmax distribution sampled under null hypothesis.
@@ -591,9 +591,9 @@ def permutation_kruskal(*X, n=10000, return_dist=False):
 
     Returns
     -------
-    Hstats : array of float, shape (n_vars,)
+    Hstats : array, shape (n_vars,)
         The H statistics between variables of samples.
-    pvals : array of float, shape (n_vars,)
+    pvals : array, shape (n_vars,)
         The p-values computed from Hmax distribution of permuted measurements.
     Hmax : array, shape (n_perms,)
         The Hmax distribution sampled under null hypothesis.
@@ -653,9 +653,9 @@ def permutation_friedmanchisquare(*X, n=10000, return_dist=False):
 
     Returns
     -------
-    chi2stats : array of float, shape (n_vars,)
+    chi2stats : array, shape (n_vars,)
         The chi2 statistics between variables of samples.
-    pvals : array of float, shape (n_vars,)
+    pvals : array, shape (n_vars,)
         The p-values computed from chi2max distribution of permuted
         measurements.
     chi2max : array, shape (n_perms,)
