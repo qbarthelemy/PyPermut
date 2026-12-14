@@ -595,6 +595,8 @@ def test_permutation_ttest_ind_args(
 
 def test_permutation_ttest_ind_errors(n_meas_X=5, n_meas_Y=6, n_vars=3):
     """Check permutation_ttest_ind errors."""
+    ppstats.permutation_ttest_ind([1, 2, 3, 4], [5, 6, 7, 9])
+
     with pytest.raises(ValueError):  # not same n_vars
         ppstats.permutation_ttest_ind(
             np.random.randn(n_meas_X, n_vars),
