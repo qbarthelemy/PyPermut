@@ -68,7 +68,7 @@ def spearmanr_fast(xY):
     rho : array, shape (n_vars,)
         The statistics rho between x and variables of Y.
     """
-    ranked = np.apply_along_axis(stats.rankdata, 0, xY)
+    ranked = stats.rankdata(xY, axis=0)
     rho = np.corrcoef(ranked, None, rowvar=False)
     return rho[0, 1:]
 
@@ -90,7 +90,7 @@ def spearmanr_fast_unique(xY):
     rho : array, shape (n_vars,)
         The statistics rho between x and variables of Y.
     """
-    ranked = np.apply_along_axis(stats.rankdata, 0, xY)
+    ranked = stats.rankdata(xY, axis=0)
     D = ranked - ranked[:, 0, np.newaxis]
     n_meas = D.shape[0]
     rho = 1 - 6*np.sum(D * D, axis=0) / (n_meas * (n_meas*n_meas - 1))
@@ -210,7 +210,7 @@ def wilcoxon(D, zero_method):
             T[v] = min(r_plus, r_minus)
         return T
 
-    r = np.apply_along_axis(stats.rankdata, 0, np.abs(D))
+    r = stats.rankdata(np.abs(D), axis=0)
     r_plus = np.sum((D > 0) * r, axis=0)
     r_minus = np.sum((D < 0) * r, axis=0)
 
@@ -244,7 +244,7 @@ def mannwhitneyu(C, list_meas):
         The statistics U between variables of X and Y.
     """
     n_meas_X, n_meas_Y = list_meas[0], list_meas[1]
-    ranked = np.apply_along_axis(stats.rankdata, 0, C)
+    ranked = stats.rankdata(C, axis=0)
     ranks_X = ranked[0:n_meas_X]
     U_X = np.sum(ranks_X, axis=0) - (n_meas_X * (n_meas_X + 1)) / 2.
     U_Y = n_meas_X * n_meas_Y - U_X  # because U_X + U_Y = n_meas_X * n_meas_Y
@@ -314,7 +314,7 @@ def kruskal(C, list_meas):
     n_groups = len(list_meas)
     n_meas = list_inds[-1]  # total number of measurements
 
-    ranked = np.apply_along_axis(stats.rankdata, 0, C)
+    ranked = stats.rankdata(C, axis=0)
     ties = np.apply_along_axis(stats.tiecorrect, 0, ranked)
     if np.any(ties == 0):
         raise ValueError("All numbers are identical in Kruskal-Wallis test.")
