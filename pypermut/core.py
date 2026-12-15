@@ -434,9 +434,10 @@ def get_permutation_unpaired_samples(list_meas, permutated_inds_X):
         Permutation indices to apply to the concatenation of X and Y.
     """
     assert len(list_meas) == 2, "Function valid only for 2 samples."
+    inds_X = set(permutated_inds_X)
     permutated_inds_Y = [
         ind for ind in range(list_meas[0] + list_meas[1])
-        if ind not in permutated_inds_X
+        if ind not in inds_X
     ]
     permutated_inds = permutated_inds_X + permutated_inds_Y
 

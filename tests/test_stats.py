@@ -1,10 +1,4 @@
-"""Tests for module stats.
-
-To execute tests:
->>> pytest -k test_stats
-"""
-
-import warnings
+"""Tests for module stats."""
 
 import numpy as np
 import pytest
