@@ -24,7 +24,7 @@ def pearsonr(xY):
     """
     xY = xY - xY.mean(axis=0)
     xY /= np.linalg.norm(xY, axis=0)
-    return xY[:, 0] @ xY[:, 1:]
+    return np.clip(xY[:, 0] @ xY[:, 1:], -1., 1.)
 
 
 def spearmanr(xY):
@@ -36,7 +36,7 @@ def spearmanr(xY):
     Parameters
     ----------
     xY : array, shape (n_meas, 1 + n_vars)
-        The horizontal concatenation of y and Y.
+        The horizontal concatenation of x and Y.
 
     Returns
     -------
@@ -146,20 +146,13 @@ def wilcoxon(D, zero_method):
     T : array, shape (n_vars,)
         The statistics T (not W) between variables of X and Y.
     """
-    if zero_method == "wilcox":
-        # WARNING: non-multivariate processing for this option
-        T = np.zeros(D.shape[1])
-        for v, d in enumerate(D.T):  # loop on variables...
-            d = np.compress(np.not_equal(d, 0), d, axis=-1)
-
-            r = stats.rankdata(np.abs(d))
-            r_plus = np.sum((d > 0) * r)
-            r_minus = np.sum((d < 0) * r)
-
-            T[v] = min(r_plus, r_minus)
-        return T
-
     r = stats.rankdata(np.abs(D), axis=0)
+
+    if zero_method == "wilcox":
+        # zeros have the lowest |d| and are discarded: this shifts the ranks of
+        # non-zero differences by the number of zeros
+        r = r - np.sum(D == 0, axis=0)
+
     r_plus = np.sum((D > 0) * r, axis=0)
     r_minus = np.sum((D < 0) * r, axis=0)
 

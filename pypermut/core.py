@@ -161,7 +161,7 @@ def permute_paired_samples(
                 perms[i_perm],
             )
         # permute each pair: apply random coeffs -1 or +1 on differences
-        Dperm = np.tile(perm_coeffs, D.shape[1]) * D
+        Dperm = perm_coeffs * D
 
         stat = stat_func(Dperm, **kwargs)
         if side == "two":

@@ -4,8 +4,6 @@ Random state can be fixed before calling permutation tests,
 using np.random.seed().
 """
 
-import warnings
-
 import numpy as np
 from scipy.stats import percentileofscore
 
