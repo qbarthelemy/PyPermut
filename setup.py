@@ -2,7 +2,7 @@ from setuptools import setup
 
 setup_kwargs = {
     'name': 'pypermut',
-    'version': '0.2.2',
+    'version': '0.3.0',
     'description': 'Python package for permutation tests, for statistics and machine learning',
     'long_description': 'Python package for permutation tests, for statistics and machine learning',
     'author': 'Quentin Barthelemy',
