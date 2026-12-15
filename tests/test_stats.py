@@ -20,10 +20,7 @@ np.random.seed(17)
 
 
 @pytest.mark.parametrize("n", range(2, 8))
-@pytest.mark.parametrize(
-    "corr_func",
-    ("pearson", "spearman", "spearman_fast", "spearman_fast_nonunique")
-)
+@pytest.mark.parametrize("corr_func", ("pearson", "spearman"))
 def test_permutation_measurements_best(n, corr_func):
     """Test the statistic r and the exact p-value p of correlation tests,
     when no permutation can improve the statistic.
@@ -40,10 +37,6 @@ def test_permutation_measurements_best(n, corr_func):
         * "spearman" for the Spearman rank-order correlation coefficient rho.
     """
     assert n > 1, "Need at least 2 values."
-
-    # silent warning in spearman_fast_non_unique
-    if corr_func == "spearman_fast_nonunique":
-        warnings.simplefilter("ignore", UserWarning)
 
     # create a vector that increases monotonically: 0,1,2,...,n-3,n-2,n-1.
     # consequently, no permutation can improve the correlation
@@ -199,10 +192,7 @@ def test_permutation_unpaired_samples_best(n1, n2):
 ###############################################################################
 
 
-@pytest.mark.parametrize(
-    "corr_func",
-    ("pearson", "spearman", "spearman_fast", "spearman_fast_nonunique")
-)
+@pytest.mark.parametrize("corr_func", ("pearson", "spearman"))
 @pytest.mark.parametrize("with_replacement", (True, False))
 @pytest.mark.parametrize("side", ("one", "two"))
 @pytest.mark.parametrize("n_meas", range(2, 5))
@@ -236,10 +226,6 @@ def test_permutation_corr_args(
     n_vars : int
         Number of variables in samples X and Y.
     """
-    # silent warning in spearman_fast_non_unique
-    if corr_func == "spearman_fast_nonunique":
-        warnings.simplefilter("ignore", UserWarning)
-
     if n_vars == 1:
         ppstats.permutation_corr(
             np.random.randn(n_meas),
@@ -285,10 +271,7 @@ def test_permutation_corr_errors(n_meas=5, n_vars=3):
         )
 
 
-@pytest.mark.parametrize(
-    "corr_func",
-    ("pearson", "spearman", "spearman_fast", "spearman_fast_nonunique")
-)
+@pytest.mark.parametrize("corr_func", ("pearson", "spearman"))
 def test_permutation_corr_rates(
     corr_func,
     n_reps=20,
@@ -329,10 +312,6 @@ def test_permutation_corr_rates(
     tpr : float
         True positive rate.
     """
-    # silent warning in spearman_fast_non_unique
-    if corr_func == "spearman_fast_nonunique":
-        warnings.simplefilter("ignore", UserWarning)
-
     false_positives = []
     true_positives = []
 

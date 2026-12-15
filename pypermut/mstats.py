@@ -22,7 +22,9 @@ def pearsonr(xY):
     r : array, shape (n_vars,)
         The statistics r between x and variables of Y.
     """
-    return np.corrcoef(xY, rowvar=False)[0, 1:]
+    xY = xY - xY.mean(axis=0)
+    xY /= np.linalg.norm(xY, axis=0)
+    return xY[:, 0] @ xY[:, 1:]
 
 
 def spearmanr(xY):
@@ -41,60 +43,7 @@ def spearmanr(xY):
     rho : array, shape (n_vars,)
         The statistics rho between x and variables of Y.
     """
-    rho = stats.spearmanr(xY).correlation
-    if xY.shape[1] == 2:
-        # different behaviour when there is only two variables
-        return np.array([rho], dtype=float)
-    else:
-        # extract the first row without the diagonal element
-        return rho[0, 1:]
-
-
-def spearmanr_fast(xY):
-    """Spearman correlation coefficient, faster version.
-
-    This function computes the Spearman correlation coefficient between a
-    multivariate sample Y and a univariate sample x.
-    Faster version, without checking on data (we have to ensure the data is on
-    the correct shape).
-
-    Parameters
-    ----------
-    xY : array, shape (n_meas, 1 + n_vars)
-        The horizontal concatenation of y and Y.
-
-    Returns
-    -------
-    rho : array, shape (n_vars,)
-        The statistics rho between x and variables of Y.
-    """
-    ranked = stats.rankdata(xY, axis=0)
-    rho = np.corrcoef(ranked, None, rowvar=False)
-    return rho[0, 1:]
-
-
-def spearmanr_fast_unique(xY):
-    """Spearman correlation coefficient, faster version for unique data.
-
-    This function computes the Spearman correlation coefficient between a
-    multivariate sample Y and a univariate sample x.
-    Faster version, that needs the data to be unique.
-
-    Parameters
-    ----------
-    xY : array, shape (n_meas, 1 + n_vars)
-        The horizontal concatenation of y and Y.
-
-    Returns
-    -------
-    rho : array, shape (n_vars,)
-        The statistics rho between x and variables of Y.
-    """
-    ranked = stats.rankdata(xY, axis=0)
-    D = ranked - ranked[:, 0, np.newaxis]
-    n_meas = D.shape[0]
-    rho = 1 - 6*np.sum(D * D, axis=0) / (n_meas * (n_meas*n_meas - 1))
-    return rho[1:]
+    return pearsonr(stats.rankdata(xY, axis=0))
 
 
 def studentt_rel(D):

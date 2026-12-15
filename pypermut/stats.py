@@ -91,38 +91,8 @@ def permutation_corr(
 
     if corr in ["pearson", "pearsonr"]:
         corr_func = mstats.pearsonr
-    elif corr in ["spearman", "spearmanr"]:
+    elif corr in ["spearman", "spearmanr", "spearmanrho"]:
         corr_func = mstats.spearmanr
-    elif corr == "spearman_fast":
-        # check if use _spearman_fast_unique, only when all measures are unique
-        y_unique = np.apply_along_axis(lambda col: len(set(col)), 0, Y)
-        x_unique = len(set(x))
-        if np.all(y_unique == x.shape[0]) and x_unique == x.shape[0]:
-            corr_func = mstats.spearmanr_fast_unique
-        else:
-            warnings.warn(
-                "Not all observations are unique, using the spearman_fast "
-                "function that is slight slower (but still fast!)",
-                UserWarning,
-                stacklevel=2
-            )
-            corr_func = mstats.spearmanr_fast
-    elif corr == "spearman_fast_unique":
-        # Warning, only use if you are sure (this is kept for unit tests)
-        warnings.warn(
-            "Use spearman_fast instead of spearman_fast_unique",
-            UserWarning,
-            stacklevel=2,
-        )
-        corr_func = mstats.spearmanr_fast_unique
-    elif corr == "spearman_fast_nonunique":
-        # Warning, only use if you are sure (this is kept for unit tests)
-        warnings.warn(
-            "Use spearman_fast instead of spearman_fast_nonunique",
-            UserWarning,
-            stacklevel=2,
-        )
-        corr_func = mstats.spearmanr_fast
     else:
         raise ValueError(f"Invalid value for corr={corr}.")
 
