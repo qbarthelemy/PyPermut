@@ -102,7 +102,7 @@ def permutation_corr(
         n,
         with_replacement,
         stat_func=corr_func,
-        var_func=np.max,
+        var_func=np.nanmax,
         side=side,
     )
 
@@ -195,7 +195,7 @@ def permutation_ttest_rel(
         n_permutations=n,
         with_replacement=with_replacement,
         stat_func=mstats.studentt_rel,
-        var_func=np.max,
+        var_func=np.nanmax,
         side=side,
     )
 
@@ -290,7 +290,7 @@ def permutation_ttest_ind(
         n_permutations=n,
         with_replacement=with_replacement,
         stat_func=stat_func,
-        var_func=np.max,
+        var_func=np.nanmax,
         side=side,
     )
 
@@ -376,7 +376,7 @@ def permutation_wilcoxon(
         n,
         with_replacement,
         stat_func=mstats.wilcoxon,
-        var_func=np.min,
+        var_func=np.nanmin,
         side="one",
         zero_method=zero_method,
     )
@@ -452,7 +452,7 @@ def permutation_mannwhitneyu(
         n_permutations=n,
         with_replacement=with_replacement,
         stat_func=mstats.mannwhitneyu,
-        var_func=np.min,
+        var_func=np.nanmin,
         side="one",
     )
 
@@ -523,7 +523,7 @@ def permutation_f_oneway(
         n_permutations=n,
         with_replacement=with_replacement,
         stat_func=mstats.f_oneway,
-        var_func=np.max,
+        var_func=np.nanmax,
         side="one",
     )
 
@@ -594,7 +594,7 @@ def permutation_kruskal(
         n_permutations=n,
         with_replacement=with_replacement,
         stat_func=mstats.kruskal,
-        var_func=np.max,
+        var_func=np.nanmax,
         side="one",
     )
 
@@ -666,7 +666,7 @@ def permutation_friedmanchisquare(*X, n=10000, return_dist=False):
             Xperm[m] = Xperm[m][permuted_indices]
 
         stat = mstats.friedmanchisquare(Xperm)
-        chi2max[i_perm] = np.max(stat)
+        chi2max[i_perm] = np.nanmax(stat)
 
     # compute the real chi2 statistics
     chi2stats = mstats.friedmanchisquare(X)

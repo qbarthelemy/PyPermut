@@ -16,11 +16,13 @@ import pypermut.mstats as mstats
 @pytest.mark.parametrize("n_permutations", [5, 7, "all"])
 @pytest.mark.parametrize("with_replacement", [True, False])
 @pytest.mark.parametrize("stat_func", [mstats.pearsonr, mstats.spearmanr])
+@pytest.mark.parametrize("var_func", [np.nanmin, np.nanmax])
 @pytest.mark.parametrize("side", ["one", "two"])
 def test_permute_measurements(
     n_permutations,
     with_replacement,
     stat_func,
+    var_func,
     side,
     n_meas=5,
     n_vars=3
@@ -32,7 +34,7 @@ def test_permute_measurements(
         n_permutations=n_permutations,
         with_replacement=with_replacement,
         stat_func=stat_func,
-        var_func=np.max,
+        var_func=var_func,
         side=side,
     )
 
