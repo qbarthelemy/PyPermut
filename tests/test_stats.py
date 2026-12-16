@@ -22,16 +22,13 @@ def test_permutation_measurements_best(n, corr_func):
     Parameters
     ----------
     n : int
-        Length of samples that will be tested. Do not use values over 8, since
-        it would take too long to permute completely.
+        Length of samples that will be tested.
     corr_func : string
         Define the correlation type:
 
         * "pearson" for the Pearson product-moment correlation coefficient r,
         * "spearman" for the Spearman rank-order correlation coefficient rho.
     """
-    assert n > 1, "Need at least 2 values."
-
     # create a vector that increases monotonically: 0,1,2,...,n-3,n-2,n-1.
     # consequently, no permutation can improve the correlation
     y = np.arange(n)
@@ -70,8 +67,6 @@ def test_permutation_paired_samples_best(n):
     n : int
         Length of samples that will be tested.
     """
-    assert n > 1, "Need at least 2 values."
-
     # create a first random vector x, with positive values
     x = np.random.randn(n) + 5
     x[x < 0] = 0
@@ -120,7 +115,7 @@ def test_permutation_paired_samples_best(n):
 
 @pytest.mark.parametrize("n1", range(2, 9))
 @pytest.mark.parametrize("n2", range(2, 9))
-def test_permutation_unpaired_samples_best(n1, n2):
+def test_permutation_2_unpaired_samples_best(n1, n2):
     """Test the exact p-value of tests for two independent samples, when no
     permutation can improve the statistic.
 
@@ -131,9 +126,6 @@ def test_permutation_unpaired_samples_best(n1, n2):
     n2 : int
         Length of second sample that will be tested.
     """
-    assert n1 > 1, "Need at least 2 values."
-    assert n2 > 1, "Need at least 2 values."
-
     # create a first random vector x, with positive values
     x = np.random.randn(n1) + 5
     x[x < 0] = 0
@@ -181,6 +173,70 @@ def test_permutation_unpaired_samples_best(n1, n2):
        "Mann-Whitney U test: best permutation case should give p-value of "
        "exactly 1/((n1+n2)!/(n1!n2!))."
     )
+
+    _, p, dist = ppstats.permutation_f_oneway(
+        *[x, y],
+        n="all",
+        return_dist=True,
+    )
+    assert dist.shape[0] == max_perms
+    if n1 != n2:
+        assert np.isclose(p[0], 1./max_perms, atol=1e-9)
+
+    _, p, dist = ppstats.permutation_kruskal(
+        *[x, y],
+        n="all",
+        return_dist=True,
+    )
+    assert dist.shape[0] == max_perms
+    assert np.isclose(p[0], 2./max_perms, atol=1e-9)
+
+
+@pytest.mark.parametrize("n1, n2, n3", [(2, 4, 5), (3, 2, 4)])
+def test_permutation_3_unpaired_samples_best(n1, n2, n3):
+    """Test the exact p-value of tests for three unpaired samples, when no
+    permutation can improve the statistic.
+
+    Parameters
+    ----------
+    n1 : int
+        Length of first sample that will be tested.
+    n2 : int
+        Length of second sample that will be tested.
+    n3 : int
+        Length of third sample that will be tested.
+    """
+    # create random vectors, without overlap
+    # consequently, no permutation can improve the statistic
+    x1 = np.random.uniform(0, 1, n1)
+    x2 = np.random.uniform(2, 3, n2)
+    x3 = np.random.uniform(4, 5, n3)
+
+    max_perms = core.count_permutations_unpaired_samples([n1, n2, n3])
+
+    # use a one-way ANOVA permutation F test for unpaired samples with all
+    # possible permutations.
+    F, p, dist = ppstats.permutation_f_oneway(
+        *[x1, x2, x3],
+        n="all",
+        return_dist=True,
+    )
+    assert dist.shape[0] == max_perms
+    assert np.isclose(p[0], 1./max_perms, atol=1e-9)
+
+    # use a Kruskal-Wallis permutation H test for unpaired samples with all
+    # possible permutations.
+    # H only depends on ranks: with non-overlapping samples, each sample is a
+    # block of consecutive ranks, and the within-block variance of consecutive
+    # integers does not depend on the block position. Consequently, the 3!
+    # orders of blocks give the same H, and the p-value is 3!/max_perms.
+    H, p, dist = ppstats.permutation_kruskal(
+        *[x1, x2, x3],
+        n="all",
+        return_dist=True,
+    )
+    assert dist.shape[0] == max_perms
+    assert np.isclose(p[0], 6./max_perms, atol=1e-9)
 
 
 ###############################################################################
@@ -295,7 +351,7 @@ def test_permutation_corr_rates(
     trend_amplitude : float, default=3
         Amplitude of the generated temporal trend over unitary flat noise.
     side : string, default="one"
-        TODO
+        Side of the test.
     alpha : float, default=0.05
         Type-I error used for the generation of false and true positive rates.
 
@@ -969,9 +1025,10 @@ def test_permutation_mannwhitneyu_rates(
 ###############################################################################
 
 
-@pytest.mark.parametrize("list_meas", [[5, 7, 6, 4], [10, 2, 5]])
-@pytest.mark.parametrize("n_vars", range(1, 4))
-def test_permutation_f_oneway_args(list_meas, n_vars):
+@pytest.mark.parametrize("with_replacement", (True, False))
+@pytest.mark.parametrize("list_meas", [[2, 3, 2], [3, 2, 3, 2]])
+@pytest.mark.parametrize("n_vars", range(1, 3))
+def test_permutation_f_oneway_args(with_replacement, list_meas, n_vars):
     """Check permutation_f_oneway arguments.
 
     Parameters
@@ -986,11 +1043,13 @@ def test_permutation_f_oneway_args(list_meas, n_vars):
         ppstats.permutation_f_oneway(
             *[np.random.randn(n_meas) for n_meas in list_meas],
             n=1,
+            with_replacement=with_replacement,
         )
 
     stats, pvals = ppstats.permutation_f_oneway(
         *[np.random.randn(n_meas, n_vars) for n_meas in list_meas],
         n=1,
+        with_replacement=with_replacement,
     )
     assert stats.shape == (n_vars,)
     assert pvals.shape == (n_vars,)
@@ -1100,9 +1159,10 @@ def test_permutation_f_oneway_rates(
 ###############################################################################
 
 
-@pytest.mark.parametrize("list_meas", [[4, 3, 5, 7], [10, 2, 5]])
-@pytest.mark.parametrize("n_vars", range(1, 4))
-def test_permutation_kruskal_args(list_meas, n_vars):
+@pytest.mark.parametrize("with_replacement", (True, False))
+@pytest.mark.parametrize("list_meas", [[2, 3, 2], [3, 2, 3, 2]])
+@pytest.mark.parametrize("n_vars", range(1, 3))
+def test_permutation_kruskal_args(with_replacement, list_meas, n_vars):
     """Check permutation_kruskal arguments.
 
     Parameters
@@ -1117,11 +1177,13 @@ def test_permutation_kruskal_args(list_meas, n_vars):
         ppstats.permutation_kruskal(
             *[np.random.randn(n_meas) for n_meas in list_meas],
             n=1,
+            with_replacement=with_replacement,
         )
 
     stats, pvals = ppstats.permutation_kruskal(
         *[np.random.randn(n_meas, n_vars) for n_meas in list_meas],
         n=1,
+        with_replacement=with_replacement,
     )
     assert stats.shape == (n_vars,)
     assert pvals.shape == (n_vars,)

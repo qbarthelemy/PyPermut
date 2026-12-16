@@ -54,7 +54,6 @@ def permutation_corr(
 
         * "one" for a one-sided test (right side),
         * "two" for a two-sided test.
-
     return_dist : bool, default=False
         Choose if null distribution is returned.
 
@@ -255,7 +254,6 @@ def permutation_ttest_ind(
         assumes equal variances.
         If False, it performs the Welch's t-test, which does not assume equal
         variance.
-
     return_dist : bool, default=False
         Choose if null distribution is returned.
 
@@ -475,8 +473,12 @@ def permutation_mannwhitneyu(
         return Ustats, pvals
 
 
-# TODO: allow n="all"
-def permutation_f_oneway(*X, n=10000, return_dist=False):
+def permutation_f_oneway(
+    *X,
+    n=10000,
+    with_replacement=True,
+    return_dist=False,
+):
     """Fmax permutation test.
 
     This function performs a Fmax permutation test from one-way ANOVAs,
@@ -489,8 +491,12 @@ def permutation_f_oneway(*X, n=10000, return_dist=False):
         For each sample, the first dimension represents the measurements
         (which can be different for each sample), and the second dimension
         represents different variables (identical for all samples).
-    n : int, default=10000
+    n : int | "all", default=10000
         Number of permutations for the permutation test.
+        If n is "all", all possible permutations are tested, giving exact test.
+    with_replacement : bool, default=True
+        Boolean to choose the bootstrap strategy: with replacement, or without
+        replacement. Unused if n is "all".
     return_dist : bool, default=False
         Choose if null distribution is returned.
 
@@ -515,7 +521,7 @@ def permutation_f_oneway(*X, n=10000, return_dist=False):
     Fmax = core.permute_unpaired_samples(
         X,
         n_permutations=n,
-        with_replacement=True,
+        with_replacement=with_replacement,
         stat_func=mstats.f_oneway,
         var_func=np.max,
         side="one",
@@ -537,8 +543,12 @@ def permutation_f_oneway(*X, n=10000, return_dist=False):
         return Fstats, pvals
 
 
-# TODO: allow n="all"
-def permutation_kruskal(*X, n=10000, return_dist=False):
+def permutation_kruskal(
+    *X,
+    n=10000,
+    with_replacement=True,
+    return_dist=False,
+):
     """Hmax permutation test.
 
     This function performs a Hmax permutation test from Kruskal-Wallis H
@@ -552,8 +562,12 @@ def permutation_kruskal(*X, n=10000, return_dist=False):
         For each sample, the first dimension represents the measurements
         (which can be different for each sample), and the second dimension
         represents different variables (identical for all samples).
-    n : int, default=10000
+    n : int | "all", default=10000
         Number of permutations for the permutation test.
+        If n is "all", all possible permutations are tested, giving exact test.
+    with_replacement : bool, default=True
+        Boolean to choose the bootstrap strategy: with replacement, or without
+        replacement. Unused if n is "all".
     return_dist : bool, default=False
         Choose if null distribution is returned.
 
@@ -578,7 +592,7 @@ def permutation_kruskal(*X, n=10000, return_dist=False):
     Hmax = core.permute_unpaired_samples(
         X,
         n_permutations=n,
-        with_replacement=True,
+        with_replacement=with_replacement,
         stat_func=mstats.kruskal,
         var_func=np.max,
         side="one",
