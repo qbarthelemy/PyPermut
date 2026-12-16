@@ -224,8 +224,8 @@ def check_permutations(n_perms_requested, n_perms_max, with_replacement):
         if not with_replacement and n_perms_max < sys.maxsize:
             # => permutation test, using bootstrap without replacement
             # we uniformly sample a subset of all possible permutations
-            perms = np.random.choice(
-                np.arange(0, n_perms_max),
+            perms = np.random.default_rng().choice(
+                n_perms_max,
                 size=n_perms,
                 replace=False,
             )
