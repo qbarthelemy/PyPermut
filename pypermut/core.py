@@ -1,7 +1,6 @@
 """ Core functions for permutations. """
 
-from itertools import combinations
-from math import factorial
+from math import comb, factorial
 
 import numpy as np
 
@@ -200,7 +199,7 @@ def permute_unpaired_samples(
         If n_permutations is "all", all possible permutations are tested.
     with_replacement : bool
         Boolean to choose the bootstrap strategy: with replacement, or without
-        replacement (currently, available only for two samples).
+        replacement.
         Unused if n_permutations is "all".
     stat_func : callable
         Function to compute the multivariate statistics (see module mstats),
@@ -232,11 +231,6 @@ def permute_unpaired_samples(
         n_perms_max=n_perms_max,
         with_replacement=with_replacement,
     )
-    if not with_replacement:
-        if len(X) != 2:
-            raise ValueError("Without replacement strategy is available only "
-                             "for two samples.")
-        combs = list(combinations(range(n_meas), len(X[0])))
 
     # loop on permutations to sample the null distribution
     null_dist = np.empty(n_perms, dtype=float)
@@ -247,7 +241,7 @@ def permute_unpaired_samples(
         else:
             permuted_indices = get_permutation_unpaired_samples(
                 list_meas,
-                list(combs[perms[i_perm]]),
+                perms[i_perm],
             )
         Cperm = C[permuted_indices]  # permute measurements between samples
 
@@ -412,33 +406,93 @@ def get_permutation_2_paired_samples(n_meas, perm_number):
     return perm_coeffs
 
 
-# TODO: generalization to more than 2 samples; and the signature should be:
-# get_permutation_unpaired_samples(list_meas, perm_number)
-# requiring to get combinations by their indices.
-def get_permutation_unpaired_samples(list_meas, permutated_inds_X):
-    """Return the indices to permute two unpaired samples.
+def _unrank_combination(n, k, rank):
+    """Return a combination from its rank.
 
-    This function returns the indices to permute two unpaired samples X and Y,
-    according to permutation indices of X.
+    This function returns the combination of k elements among range(n),
+    given its rank in the lexicographic order, ie the same order as
+    itertools.combinations(range(n), k).
 
     Parameters
     ----------
-    list_meas : list of two int
-        Number of measurements for samples X and Y.
-    permutated_inds_X : list, length (n_meas_X)
-        Permutation indices for X.
+    n : int
+        Number of elements.
+    k : int
+        Number of elements in the combination.
+    rank : int
+        Rank of the combination, from 0 to binomial(n, k)-1.
 
     Returns
     -------
-    permutated_inds : list, length (n_meas_X + n_meas_Y)
-        Permutation indices to apply to the concatenation of X and Y.
+    combination : list, length (k)
+        Sorted indices of the combination.
     """
-    assert len(list_meas) == 2, "Function valid only for 2 samples."
-    inds_X = set(permutated_inds_X)
-    permutated_inds_Y = [
-        ind for ind in range(list_meas[0] + list_meas[1])
-        if ind not in inds_X
-    ]
-    permutated_inds = permutated_inds_X + permutated_inds_Y
+    combination, x = [], 0
+    for i in range(k):
+        # skip all combinations starting with x
+        while True:
+            n_combs = comb(n - x - 1, k - i - 1)
+            if rank < n_combs:
+                break
+            rank -= n_combs
+            x += 1
+        combination.append(x)
+        x += 1
 
-    return permutated_inds
+    return combination
+
+
+def get_permutation_unpaired_samples(list_meas, perm_number):
+    """Return the list of indices to permute unpaired samples.
+
+    This function returns a list of indices to permute S unpaired samples,
+    according to a permutation number.
+
+    A permutation assigns n_meas_X1 measurements to the first sample, chosen
+    among the n_meas_X1 + ... + n_meas_XS measurements, then n_meas_X2
+    measurements to the second sample, chosen among the remaining ones, etc.
+    The permutation number is decomposed into the ranks of these successive
+    combinations.
+
+    The null permutation corresponds to perm_number = 0.
+    For two samples, permutations follow the order of
+    itertools.combinations(range(n_meas_X1 + n_meas_X2), n_meas_X1).
+
+    Parameters
+    ----------
+    list_meas : list of int
+        Number of measurements for each sample.
+    perm_number : int
+        Number indicating the permutation index, from 0 to
+        (n_meas_X1 + ... + n_meas_XS)! / (n_meas_X1! * ... * n_meas_XS!) - 1.
+
+    Returns
+    -------
+    permuted_indices : list, length (n_meas_X1 + ... + n_meas_XS)
+        Permuted indices to apply to the concatenation of samples,
+        for the permutation number.
+    """
+    perm_number = int(perm_number)
+    n_perms_max = count_permutations_unpaired_samples(list_meas)
+    if perm_number < 0 or perm_number >= n_perms_max:
+        raise IndexError("Permutation number {} is out of range [0 ... {}]."
+                         .format(perm_number, n_perms_max))
+
+    remaining = list(range(sum(list_meas)))
+    permuted_indices = []
+    for n_meas_sample in list_meas[:-1]:
+        n_remaining = len(remaining)
+        perm_number, rank = divmod(
+            perm_number,
+            comb(n_remaining, n_meas_sample),
+        )
+        positions = _unrank_combination(n_remaining, n_meas_sample, rank)
+        permuted_indices += [remaining[pos] for pos in positions]
+        positions = set(positions)
+        remaining = [
+            remaining[pos] for pos in range(n_remaining)
+            if pos not in positions
+        ]
+    permuted_indices += remaining  # last sample gets the remaining indices
+
+    return permuted_indices

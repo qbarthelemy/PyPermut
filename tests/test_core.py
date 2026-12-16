@@ -1,8 +1,4 @@
-"""Tests for module core.
-
-To execute tests:
->>> pytest -k test_core
-"""
+"""Tests for module core."""
 
 from itertools import combinations
 
@@ -105,17 +101,6 @@ def test_permute_unpaired_samples(
     """Test permutation test of unpaired samples."""
     X = [np.random.random((n_meas, n_vars)) for _ in range(n_samples)]
 
-    list_meas = helpers.get_list_meas(X)
-    n_perms_max = core.count_permutations_unpaired_samples(list_meas)
-    perms, n_perms, with_replacement = helpers.check_permutations(
-        n_perms_requested=n_permutations,
-        n_perms_max=n_perms_max,
-        with_replacement=with_replacement,
-    )
-
-    if n_samples > 2 and not with_replacement:
-        return
-
     null_dist = core.permute_unpaired_samples(
         X,
         n_permutations=n_permutations,
@@ -126,8 +111,37 @@ def test_permute_unpaired_samples(
     )
 
     if n_permutations == "all":
-        n_permutations = n_perms_max
+        n_permutations = core.count_permutations_unpaired_samples(
+            helpers.get_list_meas(X)
+        )
     assert null_dist.shape == (n_permutations,)
+
+
+@pytest.mark.parametrize("stat_func", [mstats.f_oneway, mstats.kruskal])
+@pytest.mark.parametrize("list_meas", [[2, 2, 2], [1, 2, 3]])
+def test_permute_unpaired_samples_exact(stat_func, list_meas, n_vars=2):
+    """Test exact permutation test of more than two unpaired samples.
+
+    When the number of requested permutations exceeds the number of possible
+    permutations, all permutations must be tested, whatever the number of
+    samples.
+    """
+    X = [np.random.random((n_meas, n_vars)) for n_meas in list_meas]
+    n_perms_max = core.count_permutations_unpaired_samples(list_meas)
+
+    null_dist = core.permute_unpaired_samples(
+        X,
+        n_permutations=10 * n_perms_max,
+        with_replacement=True,
+        stat_func=stat_func,
+        var_func=np.max,
+        side="one",
+    )
+    assert null_dist.shape == (n_perms_max,)
+
+    # first permutation is the null permutation
+    stat_obs = np.max(stat_func(np.concatenate(X, axis=0), list_meas))
+    assert null_dist[0] == pytest.approx(stat_obs)
 
 
 ###############################################################################
@@ -143,8 +157,6 @@ def test_get_permutation_measurements(n):
         Length of samples that will be tested. Do not use values over 8, since
         it would take too long to permute completely.
     """
-    assert n > 1, "Need at least 2 values."
-
     max_perms = core.count_permutation_measurements(n)
     # get all permutations
     perms = []
@@ -176,8 +188,6 @@ def test_get_permutation_2_paired_samples(n):
     n : int
         Length of samples that will be tested.
     """
-    assert n > 1, "Need at least 2 values."
-
     max_perms = core.count_permutations_paired_samples(2, n)
     # get all permutations
     perms = []
@@ -213,17 +223,19 @@ def test_get_permutation_unpaired_samples(n1, n2):
     n2 : int
         Length of second sample that will be tested.
     """
-    assert n1 > 1, "Need at least 2 values."
-    assert n2 > 1, "Need at least 2 values."
-
     max_perms = core.count_permutations_unpaired_samples([n1, n2])
     # get all combinations
     combs = list(combinations(range(n1 + n2), n1))
     # get all permutations
     perms = []
     for p in range(max_perms):
-        perm = core.get_permutation_unpaired_samples([n1, n2], list(combs[p]))
+        perm = core.get_permutation_unpaired_samples([n1, n2], p)
         perms.append(perm)
+
+    # order: permutations follow the order of itertools.combinations
+    for perm, comb in zip(perms, combs):
+        assert perm[:n1] == list(comb)
+        assert perm[n1:] == [i for i in range(n1 + n2) if i not in comb]
 
     # uniqueness: there should be exactly max_perms permutations,
     # and using a set will help determine if there are repeated results
@@ -236,3 +248,45 @@ def test_get_permutation_unpaired_samples(n1, n2):
     assert perms[0] == list(range(n1 + n2)), (
         "First permutation is not the null permutation."
     )
+
+
+@pytest.mark.parametrize("list_meas", [
+    [2, 2, 2],
+    [1, 2, 3],
+    [3, 1, 2, 2],
+    [2, 2, 2, 2],
+])
+def test_get_permutation_unpaired_samples_multi(list_meas):
+    """Test permutations for more than two unpaired samples."""
+    n_meas = sum(list_meas)
+    max_perms = core.count_permutations_unpaired_samples(list_meas)
+    splits = np.cumsum(list_meas)[:-1]
+
+    perms, partitions = [], set()
+    for p in range(max_perms):
+        perm = core.get_permutation_unpaired_samples(list_meas, p)
+        perms.append(perm)
+
+        # each permutation must be a permutation of all indices
+        assert sorted(perm) == list(range(n_meas))
+        # partition into samples, ignoring order inside each sample
+        partitions.add(tuple(
+            tuple(sorted(sample)) for sample in np.split(perm, splits)
+        ))
+
+    # uniqueness: there should be exactly max_perms partitions
+    assert len(partitions) == max_perms, (
+        "Generated permutations are not unique."
+    )
+
+    # null permutation
+    assert perms[0] == list(range(n_meas)), (
+        "First permutation is not the null permutation."
+    )
+
+
+@pytest.mark.parametrize("perm_number", [-1, 20])
+def test_get_permutation_unpaired_samples_errors(perm_number):
+    """Test out-of-range permutation numbers."""
+    with pytest.raises(IndexError):
+        core.get_permutation_unpaired_samples([3, 3], perm_number)
