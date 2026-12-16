@@ -1,6 +1,6 @@
 # P*y*&#43004;*ermut*
 
-[![Code PythonVersion](https://img.shields.io/badge/python-3.11+-blue)](https://img.shields.io/badge/python-3.11+-blue)
+[![Code PythonVersion](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue)
 [![Tests](https://github.com/qbarthelemy/PyPermut/actions/workflows/testing.yml/badge.svg?branch=main&event=push)](https://github.com/qbarthelemy/pypermut/actions)
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-green)](https://img.shields.io/badge/license-BSD--3--Clause-green)
 [![Country](https://img.shields.io/badge/made%20in-France-blue)](https://img.shields.io/badge/made%20in-France-blue)
@@ -75,11 +75,7 @@ These multiple variables can be useful to compute pairwise post-hoc tests.
 
 ![](/doc/fig_tree_statistical_tests.svg)
 
-#### How to use PyPermut
-
-See `examples`.
-
-#### References
+## References
 
 Westfall and Young, *Resampling-based multiple testing: examples and methods*
 *for p-value adjustment*, Wiley-Blackwell, 1993.
@@ -94,10 +90,6 @@ neuroimaging: A primer with examples", *Human Brain Mapping*, vol 15, pp 1-25,
 Edgington and Onghena, *Randomization Tests, Fourth Edition*, Chapman and
 Hall/CRC, 2007.
 
-## Documentation
-
-TODO: put documentation on RTD.
-
 ## Installation
 
 #### From sources
@@ -111,6 +103,10 @@ To install PyPermut in editable / development mode, in the folder:
 ```shell
 python setup.py develop
 ```
+
+## How to use PyPermut
+
+See `examples`.
 
 ## Testing
 
