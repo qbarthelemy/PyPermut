@@ -12,6 +12,7 @@ from matplotlib import pyplot as plt
 import numpy as np
 from scipy.stats import ttest_ind, f
 
+from pypermut.correction import correct_bonferroni
 from pypermut.misc import print_results, print_pvals, pvals_to_stars
 from pypermut.stats import permutation_ttest_ind
 
@@ -91,7 +92,7 @@ print_results(t_class, vlabels, "t")
 
 # Bonferroni correction, to control the family-wise error rate for multiple
 # tests
-p_corrected = np.array(t_class)[:, 1] * n_vars
+p_corrected = correct_bonferroni(np.array(t_class)[:, 1])
 print("Classical t-tests, after Bonferroni correction:")
 print_pvals(p_corrected, vlabels)
 

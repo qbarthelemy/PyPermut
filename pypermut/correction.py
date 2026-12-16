@@ -28,7 +28,8 @@ def correct_bonferroni(p_vals, n_tests=None):
     p_vals = np.asarray(p_vals)
     if n_tests is None:
         n_tests = len(p_vals)
-    return p_vals * n_tests
+    p_vals_corrected = p_vals * n_tests
+    return np.clip(p_vals_corrected, 0., 1.)
 
 
 def correct_holm(p_vals):
@@ -55,9 +56,9 @@ def correct_holm(p_vals):
     sortind = np.argsort(p_vals)
     p_vals = np.take(p_vals, sortind)
 
-    pvals_corrected_raw = p_vals * np.arange(n_tests, 0, -1)
-    pvals_corrected = np.maximum.accumulate(pvals_corrected_raw)
-    pvals_corrected_ = np.empty_like(pvals_corrected)
-    pvals_corrected_[sortind] = pvals_corrected
+    p_vals_corrected_raw = p_vals * np.arange(n_tests, 0, -1)
+    p_vals_corrected = np.maximum.accumulate(p_vals_corrected_raw)
+    p_vals_corrected_ = np.empty_like(p_vals_corrected)
+    p_vals_corrected_[sortind] = p_vals_corrected
 
-    return pvals_corrected_
+    return np.clip(p_vals_corrected_, 0., 1.)
