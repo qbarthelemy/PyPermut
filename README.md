@@ -40,7 +40,8 @@ Ordinal and numerical
 - Mann-Whitney U test,
 - one-way ANOVA for independent samples,
 - Kruskal-Wallis H test,
-- Friedman &#967;&#178; test.
+- Friedman &#967;&#178; test,
+- Page's trend test.
 
 In permutation tests, the null distribution is sampled by random permutations
 of measurements. Making no hypothesis on the statistic distribution, the
@@ -62,7 +63,8 @@ In case of several variables, they naturally perform a correction for
 - Umin permutation test from Mann-Whitney U tests,
 - Fmax permutation test from one-way ANOVAs for independent samples,
 - Hmax permutation test from Kruskal-Wallis H tests,
-- &#967;max permutation test from Friedman &#967;&#178; tests.
+- &#967;max permutation test from Friedman &#967;&#178; tests,
+- Lmax permutation test from Page's L tests.
 
 In the context of correlated variables, they efficiently correct the
 [family-wise error rate](https://en.wikipedia.org/wiki/Family-wise_error_rate),

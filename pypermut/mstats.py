@@ -301,3 +301,28 @@ def friedmanchisquare(Data):
     chisq = (12.0 / (n_groups*n_meas*(n_groups+1)) * ssbn
              - 3*n_meas*(n_groups+1)) / c
     return chisq
+
+
+def page_trend_test(X, predicted_ranks):
+    """Page's L statistic for paired samples.
+
+    This function computes the Page's trend L statistic for paired
+    multivariate samples.
+
+    Parameters
+    ----------
+    X : array, shape(n_meas, n_groups, n_vars)
+        The concatenation of groups of measurements.
+    predicted_ranks : array, shape(n_groups,)
+        The predicted ranks of the group means.
+
+    Returns
+    -------
+    L : array, shape (n_vars,)
+        The statistics L between variables of groups.
+    """
+    ranked = stats.rankdata(X, axis=1)  # ranks across groups
+    groupsums = ranked.sum(axis=0)
+    products = predicted_ranks[:, np.newaxis] * groupsums
+    L = np.sum(products, axis=0)
+    return L

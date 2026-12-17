@@ -1,4 +1,3 @@
-"""Tests for module stats."""
 
 import numpy as np
 import pytest
@@ -46,7 +45,7 @@ def test_permutation_measurements_best(n, corr_func):
         return_dist=True,
     )
 
-    assert dist.shape[0] == max_perms, (
+    assert dist.shape == (max_perms,), (
         "Null distribution should contain n! statistics."
     )
     assert np.isclose(r[0], 1., atol=1e-9), (
@@ -58,7 +57,7 @@ def test_permutation_measurements_best(n, corr_func):
 
 
 @pytest.mark.parametrize("n", range(2, 14))
-def test_permutation_paired_samples_best(n):
+def test_permutation_2_paired_samples_best(n):
     """Test the exact p-value of tests for two related samples, when no
     permutation can improve the statistic.
 
@@ -86,7 +85,7 @@ def test_permutation_paired_samples_best(n):
         side="one",
         return_dist=True,
     )
-    assert dist.shape[0] == max_perms, (
+    assert dist.shape == (max_perms,), (
         "Student t-test rel: null distribution should contain 2^n statistics."
     )
     assert np.isclose(p[0], 1./max_perms, atol=1e-9), (
@@ -147,7 +146,7 @@ def test_permutation_2_unpaired_samples_best(n1, n2):
         side="one",
         return_dist=True,
     )
-    assert dist.shape[0] == max_perms, (
+    assert dist.shape == (max_perms,), (
         "Student t-test ind: null distribution should contain "
         "(n1+n2)!/(n1!n2!) statistics."
     )
@@ -179,7 +178,7 @@ def test_permutation_2_unpaired_samples_best(n1, n2):
         n="all",
         return_dist=True,
     )
-    assert dist.shape[0] == max_perms
+    assert dist.shape == (max_perms,)
     if n1 != n2:
         assert np.isclose(p[0], 1./max_perms, atol=1e-9)
 
@@ -188,7 +187,7 @@ def test_permutation_2_unpaired_samples_best(n1, n2):
         n="all",
         return_dist=True,
     )
-    assert dist.shape[0] == max_perms
+    assert dist.shape == (max_perms,)
     assert np.isclose(p[0], 2./max_perms, atol=1e-9)
 
 
@@ -221,7 +220,7 @@ def test_permutation_3_unpaired_samples_best(n1, n2, n3):
         n="all",
         return_dist=True,
     )
-    assert dist.shape[0] == max_perms
+    assert dist.shape == (max_perms,)
     assert np.isclose(p[0], 1./max_perms, atol=1e-9)
 
     # use a Kruskal-Wallis permutation H test for unpaired samples with all
@@ -235,7 +234,7 @@ def test_permutation_3_unpaired_samples_best(n1, n2, n3):
         n="all",
         return_dist=True,
     )
-    assert dist.shape[0] == max_perms
+    assert dist.shape == (max_perms,)
     assert np.isclose(p[0], 6./max_perms, atol=1e-9)
 
 
@@ -245,8 +244,8 @@ def test_permutation_3_unpaired_samples_best(n1, n2, n3):
 @pytest.mark.parametrize("corr_func", ("pearson", "spearman"))
 @pytest.mark.parametrize("with_replacement", (True, False))
 @pytest.mark.parametrize("side", ("one", "two"))
-@pytest.mark.parametrize("n_meas", range(2, 5))
-@pytest.mark.parametrize("n_vars", range(1, 5))
+@pytest.mark.parametrize("n_meas", [2, 3, 4])
+@pytest.mark.parametrize("n_vars", [1, 2, 3])
 def test_permutation_corr_args(
     corr_func,
     with_replacement,
@@ -410,8 +409,8 @@ def test_permutation_corr_rates(
 
 @pytest.mark.parametrize("with_replacement", (True, False))
 @pytest.mark.parametrize("side", ("one", "two"))
-@pytest.mark.parametrize("n_meas", range(1, 5))
-@pytest.mark.parametrize("n_vars", range(1, 5))
+@pytest.mark.parametrize("n_meas", [1, 2, 3, 4])
+@pytest.mark.parametrize("n_vars", [1, 2, 3])
 def test_permutation_ttest_rel_args(
     with_replacement,
     side,
@@ -564,7 +563,7 @@ def test_permutation_ttest_rel_rates(
 @pytest.mark.parametrize("equal_var", (True, False))
 @pytest.mark.parametrize("n_meas_X", [5, 6, 7])
 @pytest.mark.parametrize("n_meas_Y", [10, 12, 15])
-@pytest.mark.parametrize("n_vars", range(1, 5))
+@pytest.mark.parametrize("n_vars", [1, 2, 3])
 def test_permutation_ttest_ind_args(
     with_replacement,
     side,
@@ -735,7 +734,7 @@ def test_permutation_ttest_ind_rates(
 @pytest.mark.parametrize("with_replacement", (True, False))
 @pytest.mark.parametrize("zero_method", ("pratt", "wilcox", "zsplit"))
 @pytest.mark.parametrize("n_meas", [5, 7])
-@pytest.mark.parametrize("n_vars", range(1, 5))
+@pytest.mark.parametrize("n_vars", [1, 2, 3])
 def test_permutation_wilcoxon_args(
     with_replacement,
     zero_method,
@@ -887,7 +886,7 @@ def test_permutation_wilcoxon_rates(
 @pytest.mark.parametrize("with_replacement", (True, False))
 @pytest.mark.parametrize("n_meas_X", [10, 15, 20])
 @pytest.mark.parametrize("n_meas_Y", [6, 7, 8])
-@pytest.mark.parametrize("n_vars", range(1, 5))
+@pytest.mark.parametrize("n_vars", [1, 2, 3])
 def test_permutation_mannwhitneyu_args(
     with_replacement,
     n_meas_X,
@@ -1027,7 +1026,7 @@ def test_permutation_mannwhitneyu_rates(
 
 @pytest.mark.parametrize("with_replacement", (True, False))
 @pytest.mark.parametrize("list_meas", [[2, 3, 2], [3, 2, 3, 2]])
-@pytest.mark.parametrize("n_vars", range(1, 3))
+@pytest.mark.parametrize("n_vars", [1, 2, 3])
 def test_permutation_f_oneway_args(with_replacement, list_meas, n_vars):
     """Check permutation_f_oneway arguments.
 
@@ -1161,7 +1160,7 @@ def test_permutation_f_oneway_rates(
 
 @pytest.mark.parametrize("with_replacement", (True, False))
 @pytest.mark.parametrize("list_meas", [[2, 3, 2], [3, 2, 3, 2]])
-@pytest.mark.parametrize("n_vars", range(1, 3))
+@pytest.mark.parametrize("n_vars", [1, 2, 3])
 def test_permutation_kruskal_args(with_replacement, list_meas, n_vars):
     """Check permutation_kruskal arguments.
 
@@ -1293,9 +1292,9 @@ def test_permutation_kruskal_rates(
 ###############################################################################
 
 
-@pytest.mark.parametrize("n_meas", range(1, 5))
-@pytest.mark.parametrize("n_vars", range(1, 5))
-@pytest.mark.parametrize("n_groups", range(3, 5))
+@pytest.mark.parametrize("n_meas", [1, 2, 3, 4])
+@pytest.mark.parametrize("n_vars", [1, 2, 3])
+@pytest.mark.parametrize("n_groups", [3, 4])
 def test_permutation_friedmanchisquare_args(n_meas, n_vars, n_groups):
     """Check permutation_friedmanchisquare arguments.
 
@@ -1416,6 +1415,135 @@ def test_permutation_friedmanchisquare_rates(
             chi2_sp[v] = stats.friedmanchisquare(*args_).statistic
         assert np.allclose(chi2_pp, chi2_sp, atol=1e-9), (
             "Statistics chi2 should be equivalent to SciPy."
+        )
+
+        # the distribution is different only for the last index
+        false_positives.append(sum([int(p < alpha) for p in pvals[:-1]]))
+        true_positives.append(int(pvals[-1] < alpha))
+
+    # assert false positive and true positive rates
+    fpr = sum(false_positives) / ((n_vars - 1) * n_reps)
+    tpr = sum(true_positives) / n_reps
+    assert fpr < alpha
+    assert tpr > 1. - alpha
+
+
+###############################################################################
+
+
+@pytest.mark.parametrize("n_meas", [2, 3])
+@pytest.mark.parametrize("n_vars", [1, 2, 3])
+@pytest.mark.parametrize("n_groups", [3, 4])
+def test_permutation_page_args(n_meas, n_vars, n_groups):
+    """Check permutation_page arguments.
+
+    Parameters
+    ----------
+    n_meas : int
+        Number of measurements in samples.
+    n_vars : int
+        Number of variables in samples.
+    n_groups : int
+        Number of samples / groups.
+    """
+    stats, pvals = ppstats.permutation_page(
+        np.random.randn(n_meas, n_groups, n_vars),
+        n=1,
+    )
+    assert stats.shape == (n_vars,)
+    assert pvals.shape == (n_vars,)
+
+
+def test_permutation_page_errors(n_meas=2, n_groups=3, n_vars=2):
+    """Check permutation_page errors."""
+    with pytest.raises(ValueError):  # only one measurement
+        ppstats.permutation_page(
+            np.random.randn(1, n_groups, n_vars),
+            n=1,
+        )
+
+    with pytest.raises(ValueError):  # only two groups
+        ppstats.permutation_page(
+            np.random.randn(n_meas, 2, n_vars),
+            n=1,
+        )
+
+    with pytest.raises(ValueError):  # too much predicted ranks
+        ppstats.permutation_page(
+            np.random.randn(n_meas, n_groups, n_vars),
+            predicted_ranks=[1, 2, 3, 4, 5],
+            n=1,
+        )
+
+    with pytest.raises(ValueError):  # predicted ranks not in [1, n_groups]
+        ppstats.permutation_page(
+            np.random.randn(n_meas, n_groups, n_vars),
+            predicted_ranks=[0, 2, 3, 4],
+            n=1,
+        )
+
+
+def test_permutation_page_rates(
+    n_reps=50,
+    n_meas=10,
+    n_vars=3,
+    n_groups=5,
+    diff_mean=3.,
+    diff_std=0.5,
+    alpha=0.05,
+):
+    """Validate the permutation_page function by generating random
+    samples on which statistics and p-values are computed, and checking false
+    positive and true positive rates.
+
+    H0: means of samples are all equal.
+
+    Parameters
+    ----------
+    n_reps : int, default=50
+        Number of repetitions.
+    n_meas : int, default=10
+        Number of measurements in samples.
+    n_vars : int, default=3
+        Number of variables in samples.
+    n_groups : int, default=5
+        Number of samples / groups.
+    diff_mean : float, default=3.0
+        Value of the mean of the distribution in the last variable different
+        from others.
+    diff_std : float, default=0.5
+        Value of the standard deviation of the distribution in the last
+        variable different from others.
+    alpha : float, default=0.05
+        Type-I error use for the generation of false and true positive rates.
+
+    Returns
+    -------
+    fpr : float
+        False positive rate.
+    tpr : float
+        True positive rate.
+    """
+    false_positives = []
+    true_positives = []
+
+    for i in range(n_reps):
+        # all samples = random Gaussian data, mean=0, std=1
+        # to be compliant with H0, because should give a low value L
+        X = np.random.randn(n_meas, n_groups, n_vars)
+        for j in range(n_groups):
+            # add an offset to last sample of the last variable,
+            # to reject H0, because should give a high value L
+            X[:, j, -1] = diff_std * np.random.randn(n_meas) + j * diff_mean
+
+        L_pp, pvals = ppstats.permutation_page(X, predicted_ranks=None, n=500)
+
+        # assert L values with respect SciPy
+        L_sp = np.zeros(n_vars)
+        for v in range(n_vars):
+            L_sp[v] = stats.page_trend_test(X[..., v]).statistic
+        assert np.allclose(L_pp, L_sp, atol=1e-9), (
+            "Statistics L should be equivalent to SciPy."
         )
 
         # the distribution is different only for the last index

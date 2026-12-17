@@ -351,7 +351,7 @@ def permutation_wilcoxon(
 
     Returns
     -------
-    Tstat : array, shape (n_vars,)
+    Tstats : array, shape (n_vars,)
         The T statistics between variables of X and Y.
     pvals : array, shape (n_vars,)
         The p-values computed from Tmin distribution of permuted measurements,
@@ -429,7 +429,7 @@ def permutation_mannwhitneyu(
 
     Returns
     -------
-    Ustat : array, shape (n_vars,)
+    Ustats : array, shape (n_vars,)
         The U statistics between variables of X and Y.
         Warning: these statistics U are not computed like scipy.stats.mannwhitneyu.
     pvals : array, shape (n_vars,)
@@ -681,3 +681,95 @@ def permutation_friedmanchisquare(*X, n=10000, return_dist=False):
         return chi2stats, pvals, chi2max
     else:
         return chi2stats, pvals
+
+
+# TODO: allow n="all"; and use core.permute_paired_samples after its
+# generalization to S samples
+def permutation_page(X, predicted_ranks=None, n=10000, return_dist=False):
+    r"""Lmax permutation test.
+
+    This function performs a Lmax permutation test from Page's L test,
+    applied on paired samples with several variables.
+
+    Parameters
+    ----------
+    X : array, shape (n_meas, n_groups, n_vars)
+        The samples for each group/treatment, at least 3.
+        For each sample, the first dimension represents the measurements/
+        subjects (identical for all samples), and the last dimension
+        represents different variables (identical for all samples).
+    predicted_ranks : None | array_like, default=None
+        The predicted ranks of the group means. If not specified,
+        the groups are assumed to be arranged in order of increasing
+        predicted mean, so the default `predicted_ranks` are
+        :math:`[1, 2, \dots, n_groups-1, n_groups]`.
+    n : int, default=10000
+        Number of permutations for the permutation test.
+    return_dist : bool, default=False
+        Choose if null distribution is returned.
+
+    Returns
+    -------
+    Lstats : array, shape (n_vars,)
+        The L statistics between variables of samples.
+    pvals : array, shape (n_vars,)
+        The p-values computed from Lmax distribution of permuted measurements.
+    Lmax : array, shape (n_perms,)
+        The Lmax distribution sampled under null hypothesis.
+        Returned only when return_dist is True.
+
+    References
+    ----------
+    .. [1] https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.page_trend_test.html
+    .. [2] https://en.wikipedia.org/wiki/Page%27s_trend_test
+    """  # noqa
+    X = np.asarray(X)
+    n_meas, n_groups, n_vars = X.shape
+    if n_meas < 2:
+        raise ValueError(
+            f"Need at least two measurements, got {n_meas}."
+        )
+    if n_groups < 3:
+        raise ValueError(
+            f"Need at least three groups, got {n_groups}."
+        )
+
+    if predicted_ranks is None:
+        predicted_ranks = np.arange(1, n_groups+1)
+    else:
+        predicted_ranks = np.asarray(predicted_ranks)
+        if (predicted_ranks.ndim != 1
+                or len(predicted_ranks) != n_groups
+                or set(predicted_ranks) != set(range(1, n_groups + 1))):
+            raise ValueError(
+                "Parameter predicted_ranks must include each integer from 1 to"
+                f" {n_groups} (the number of groups) exactly once."
+            )
+
+    helpers.check_n_permutations(n)
+
+    # under the null hypothesis, sample the Lmax distribution
+    Lmax = np.empty(n, dtype=float)
+
+    for i_perm in range(n):
+        Xperm = X.copy()
+        for m in range(n_meas):  # for each measure, permute along groups
+            permuted_indices = np.random.permutation(n_groups)
+            Xperm[m] = Xperm[m][permuted_indices]
+
+        stat = mstats.page_trend_test(Xperm, predicted_ranks)
+        Lmax[i_perm] = np.nanmax(stat)
+
+    # compute the real L statistics
+    Lstats = mstats.page_trend_test(X, predicted_ranks)
+    # compare it to the Lmax distribution with a right-sided test,
+    # because significance is obtained for high L stats
+    pvals = np.array([
+        (100 - percentileofscore(Lmax, L, kind="strict")) / 100
+        for L in Lstats
+    ])
+
+    if return_dist:
+        return Lstats, pvals, Lmax
+    else:
+        return Lstats, pvals
