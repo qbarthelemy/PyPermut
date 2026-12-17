@@ -190,7 +190,7 @@ def permutation_ttest_rel(
         raise ValueError(f"Invalid value for side={side}.")
 
     # under the null hypothesis, sample the tmax distribution
-    tmax = core.permute_paired_samples(
+    tmax = core.permute_2_paired_samples(
         X, Y,
         n_permutations=n,
         with_replacement=with_replacement,
@@ -371,7 +371,7 @@ def permutation_wilcoxon(
         raise ValueError(f"Invalid value for zero_method={zero_method}.")
 
     # under the null hypothesis, sample the Tmin distribution
-    Tmin = core.permute_paired_samples(
+    Tmin = core.permute_2_paired_samples(
         X, Y,
         n,
         with_replacement,

@@ -85,7 +85,7 @@ def permute_measurements(
 
 
 # TODO: generalization to S paired samples
-def permute_paired_samples(
+def permute_2_paired_samples(
     X,
     Y,
     n_permutations,

@@ -48,7 +48,7 @@ def test_permute_measurements(
 @pytest.mark.parametrize("stat_func", [mstats.studentt_rel, mstats.wilcoxon])
 @pytest.mark.parametrize("var_func", [np.max, np.min])
 @pytest.mark.parametrize("side", ["one", "two"])
-def test_permute_paired_samples(
+def test_permute_2_paired_samples(
     n_permutations,
     with_replacement,
     stat_func,
@@ -57,12 +57,12 @@ def test_permute_paired_samples(
     n_meas=5,
     n_vars=3
 ):
-    """Test permutation test of paired samples."""
+    """Test permutation test of two paired samples."""
     kwargs = {}
     if stat_func is mstats.wilcoxon:
         kwargs["zero_method"] = "wilcox"
 
-    null_dist = core.permute_paired_samples(
+    null_dist = core.permute_2_paired_samples(
         X=np.random.random((n_meas, n_vars)),
         Y=np.random.random((n_meas, n_vars)),
         n_permutations=n_permutations,
