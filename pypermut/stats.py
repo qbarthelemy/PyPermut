@@ -39,7 +39,7 @@ def permutation_corr(
         monotonic vector giving a longitudinal test. When x is a time vector,
         the null hypothesis is that there is no time effect in measures.
     n : int | "all", default=10000
-        Number of permutations for the permutation test.
+        Number of permutations.
         If n is "all", all possible permutations are tested, giving exact test.
     with_replacement : bool, default=True
         Boolean to choose the bootstrap strategy: with replacement, or without
@@ -155,7 +155,7 @@ def permutation_ttest_rel(
     Y : array_like, shape (n_meas, n_vars)
         A second sample, same dimensions as X.
     n : int | "all", default=10000
-        Number of permutations for the permutation test.
+        Number of permutations.
         If n is "all", all possible permutations are tested, giving exact test.
     with_replacement : bool, default=True
         Boolean to choose the bootstrap strategy: with replacement, or without
@@ -239,7 +239,7 @@ def permutation_ttest_ind(
     Y : array_like, shape (n_meas_Y, n_vars)
         A second sample, same number of variables as X.
     n : int | "all", default=10000
-        Number of permutations for the permutation test.
+        Number of permutations.
         If n is "all", all possible permutations are tested, giving exact test.
     with_replacement : bool, default=True
         Boolean to choose the bootstrap strategy: with replacement, or without
@@ -339,7 +339,7 @@ def permutation_wilcoxon(
     Y : array_like, shape (n_meas, n_vars)
         A second sample, same dimensions as X.
     n : int | "all", default=10000
-        Number of permutations for the permutation test.
+        Number of permutations.
         If n is "all", all possible permutations are tested, giving exact test.
     with_replacement : bool, default=True
         Boolean to choose the bootstrap strategy: with replacement, or without
@@ -419,7 +419,7 @@ def permutation_mannwhitneyu(
     Y : array_like, shape (n_meas_Y, n_vars)
         A second sample, same number of variables as X.
     n : int | "all", default=10000
-        Number of permutations for the permutation test.
+        Number of permutations.
         If n is "all", all possible permutations are tested, giving exact test.
     with_replacement : bool, default=True
         Boolean to choose the bootstrap strategy: with replacement, or without
@@ -492,7 +492,7 @@ def permutation_f_oneway(
         (which can be different for each sample), and the second dimension
         represents different variables (identical for all samples).
     n : int | "all", default=10000
-        Number of permutations for the permutation test.
+        Number of permutations.
         If n is "all", all possible permutations are tested, giving exact test.
     with_replacement : bool, default=True
         Boolean to choose the bootstrap strategy: with replacement, or without
@@ -563,7 +563,7 @@ def permutation_kruskal(
         (which can be different for each sample), and the second dimension
         represents different variables (identical for all samples).
     n : int | "all", default=10000
-        Number of permutations for the permutation test.
+        Number of permutations.
         If n is "all", all possible permutations are tested, giving exact test.
     with_replacement : bool, default=True
         Boolean to choose the bootstrap strategy: with replacement, or without
@@ -613,9 +613,12 @@ def permutation_kruskal(
         return Hstats, pvals
 
 
-# TODO: allow n="all"; and use core.permute_paired_samples after its
-# generalization to S samples
-def permutation_friedmanchisquare(*X, n=10000, return_dist=False):
+def permutation_friedmanchisquare(
+    *X,
+    n=10000,
+    with_replacement=True,
+    return_dist=False,
+):
     """chi2max permutation test.
 
     This function performs a chi2max permutation test from Friedman chi2
@@ -628,8 +631,12 @@ def permutation_friedmanchisquare(*X, n=10000, return_dist=False):
         For each sample, the first dimension represents the measurements
         (identical for all samples), and the second dimension represents
         different variables (identical for all samples).
-    n : int, default=10000
-        Number of permutations for the permutation test.
+    n : int | "all", default=10000
+        Number of permutations.
+        If n is "all", all possible permutations are tested, giving exact test.
+    with_replacement : bool, default=True
+        Boolean to choose the bootstrap strategy: with replacement, or without
+        replacement. Unused if n is "all".
     return_dist : bool, default=False
         Choose if null distribution is returned.
 
@@ -650,23 +657,17 @@ def permutation_friedmanchisquare(*X, n=10000, return_dist=False):
     .. [2] https://en.wikipedia.org/wiki/Friedman_test
     """  # noqa
     X = helpers.check_groups(X, n_groups_min=3, check_n_meas=True)
-    helpers.check_n_permutations(n)
-
-    n_groups, n_meas = len(X), X[0].shape[0]
     X = np.dstack(X).astype(float)  # shape = (n_meas, n_vars, n_groups)
     X = np.transpose(X, axes=(0, 2, 1))  # shape = (n_meas, n_groups, n_vars)
 
     # under the null hypothesis, sample the chi2max distribution
-    chi2max = np.empty(n, dtype=float)
-
-    for i_perm in range(n):
-        Xperm = X.copy()
-        for m in range(n_meas):  # for each measure, permute along groups
-            permuted_indices = np.random.permutation(n_groups)
-            Xperm[m] = Xperm[m][permuted_indices]
-
-        stat = mstats.friedmanchisquare(Xperm)
-        chi2max[i_perm] = np.nanmax(stat)
+    chi2max = core.permute_paired_samples(
+        X,
+        n_permutations=n,
+        with_replacement=with_replacement,
+        stat_func=mstats.friedmanchisquare,
+        var_func=np.nanmax,
+    )
 
     # compute the real chi2 statistics
     chi2stats = mstats.friedmanchisquare(X)
@@ -683,9 +684,13 @@ def permutation_friedmanchisquare(*X, n=10000, return_dist=False):
         return chi2stats, pvals
 
 
-# TODO: allow n="all"; and use core.permute_paired_samples after its
-# generalization to S samples
-def permutation_page(X, predicted_ranks=None, n=10000, return_dist=False):
+def permutation_page(
+    X,
+    predicted_ranks=None,
+    n=10000,
+    with_replacement=True,
+    return_dist=False,
+):
     r"""Lmax permutation test.
 
     This function performs a Lmax permutation test from Page's L test,
@@ -703,8 +708,12 @@ def permutation_page(X, predicted_ranks=None, n=10000, return_dist=False):
         the groups are assumed to be arranged in order of increasing
         predicted mean, so the default `predicted_ranks` are
         :math:`[1, 2, \dots, n_groups-1, n_groups]`.
-    n : int, default=10000
-        Number of permutations for the permutation test.
+    n : int | "all", default=10000
+        Number of permutations.
+        If n is "all", all possible permutations are tested, giving exact test.
+    with_replacement : bool, default=True
+        Boolean to choose the bootstrap strategy: with replacement, or without
+        replacement. Unused if n is "all".
     return_dist : bool, default=False
         Choose if null distribution is returned.
 
@@ -724,15 +733,11 @@ def permutation_page(X, predicted_ranks=None, n=10000, return_dist=False):
     .. [2] https://en.wikipedia.org/wiki/Page%27s_trend_test
     """  # noqa
     X = np.asarray(X)
-    n_meas, n_groups, n_vars = X.shape
+    n_meas, n_groups, _ = X.shape
     if n_meas < 2:
-        raise ValueError(
-            f"Need at least two measurements, got {n_meas}."
-        )
+        raise ValueError(f"Need at least two measurements, got {n_meas}.")
     if n_groups < 3:
-        raise ValueError(
-            f"Need at least three groups, got {n_groups}."
-        )
+        raise ValueError(f"Need at least three groups, got {n_groups}.")
 
     if predicted_ranks is None:
         predicted_ranks = np.arange(1, n_groups+1)
@@ -746,19 +751,15 @@ def permutation_page(X, predicted_ranks=None, n=10000, return_dist=False):
                 f" {n_groups} (the number of groups) exactly once."
             )
 
-    helpers.check_n_permutations(n)
-
     # under the null hypothesis, sample the Lmax distribution
-    Lmax = np.empty(n, dtype=float)
-
-    for i_perm in range(n):
-        Xperm = X.copy()
-        for m in range(n_meas):  # for each measure, permute along groups
-            permuted_indices = np.random.permutation(n_groups)
-            Xperm[m] = Xperm[m][permuted_indices]
-
-        stat = mstats.page_trend_test(Xperm, predicted_ranks)
-        Lmax[i_perm] = np.nanmax(stat)
+    Lmax = core.permute_paired_samples(
+        X,
+        n_permutations=n,
+        with_replacement=with_replacement,
+        stat_func=mstats.page_trend_test,
+        var_func=np.nanmax,
+        predicted_ranks=predicted_ranks,
+    )
 
     # compute the real L statistics
     Lstats = mstats.page_trend_test(X, predicted_ranks)
