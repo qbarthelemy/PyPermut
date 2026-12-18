@@ -13,7 +13,7 @@ PyPermut is distributed under the open source 3-clause BSD license.
 ## Description
 
 In a nutshell, this package extends some parametric and non-parametric
-[statistical tests](https://docs.scipy.org/doc/scipy/reference/stats.html#statistical-tests)
+[statistical tests of SciPy](https://docs.scipy.org/doc/scipy/reference/stats.html#hypothesis-tests-and-related-functions)
 into permutation tests for multivariate samples, allowing the computation of
 exact p-values and the correction for multiple tests.
 
@@ -21,27 +21,38 @@ Furthermore, this package offers several functions for machine learning, like a
 generic permutation test for any metric based on the predictions of a model
 (for eg, AUROC, AUPR, negative log-likelihood, etc).
 
+#### Statistical tests
+
+[Statistical hypothesis tests](https://en.wikipedia.org/wiki/Statistical_hypothesis_test)
+are methods of statistical inference used to decide whether the data provide
+sufficient evidence to reject a particular hypothesis.
+
+Correlation tests:
+- [Pearson product-moment correlation r test](https://en.wikipedia.org/wiki/Pearson_correlation_coefficient),
+- [Spearman rank-order correlation &#961; test](https://en.wikipedia.org/wiki/Spearman's_rank_correlation_coefficient).
+
+Ordinal and numerical [location tests](https://en.wikipedia.org/wiki/Location_test):
+- [Student's t-test for related samples](https://en.wikipedia.org/wiki/Student's_t-test#Dependent_t-test_for_paired_samples),
+- [Student's t-test for independent samples](https://en.wikipedia.org/wiki/Student's_t-test#Independent_two-sample_t-test)
+(and its adaptation into [Welch's unequal variances t-test](https://en.wikipedia.org/wiki/Welch's_t-test)),
+- [Wilcoxon (signed-rank) T test](https://en.wikipedia.org/wiki/Wilcoxon_signed-rank_test),
+- [Mann-Whitney U test](https://en.wikipedia.org/wiki/Mann-Whitney_U_test),
+- [one-way ANOVA for independent samples](https://en.wikipedia.org/wiki/One-way_analysis_of_variance),
+- [Kruskal-Wallis H test](https://en.wikipedia.org/wiki/Kruskal-Wallis_one-way_analysis_of_variance),
+- [Friedman &#967;&#178; test](https://en.wikipedia.org/wiki/Friedman_test).
+
+Trend analysis:
+- [Page's trend test](https://en.wikipedia.org/wiki/Page%27s_trend_test).
+
+#### Decision tree for statistical tests
+
+![](/doc/fig_tree_statistical_tests.svg)
+
 #### Permutations for statistical tests
 
 This package implements several
 [permutation tests](https://en.wikipedia.org/wiki/Permutation_tests)
 (also called randomization tests).
-
-Correlation tests:
-- Pearson product-moment correlation r test,
-- Spearman rank-order correlation &#961; test.
-
-Ordinal and numerical
-[location tests](https://en.wikipedia.org/wiki/Location_test):
-- Student's t-test for related samples,
-- Student's t-test for independent samples
-(and its adaptation into Welch's unequal variances t-test),
-- Wilcoxon (signed-rank) T test,
-- Mann-Whitney U test,
-- one-way ANOVA for independent samples,
-- Kruskal-Wallis H test,
-- Friedman &#967;&#178; test,
-- Page's trend test.
 
 In permutation tests, the null distribution is sampled by random permutations
 of measurements. Making no hypothesis on the statistic distribution, the
@@ -72,10 +83,6 @@ being an alternative to the well-known
 [Bonferroni correction](https://en.wikipedia.org/wiki/Bonferroni_correction)
 which would lead to an undesirable lack of statistical power.
 These multiple variables can be useful to compute pairwise post-hoc tests.
-
-#### Decision tree for statistical tests
-
-![](/doc/fig_tree_statistical_tests.svg)
 
 ## References
 

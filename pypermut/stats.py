@@ -513,7 +513,7 @@ def permutation_f_oneway(
     References
     ----------
     .. [1] https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f_oneway.html
-    .. [2] https://en.wikipedia.org/wiki/Analysis_of_variance
+    .. [2] https://en.wikipedia.org/wiki/One-way_analysis_of_variance
     """  # noqa
     X = helpers.check_groups(X, n_groups_min=2)
 
