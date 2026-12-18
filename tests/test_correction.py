@@ -1,8 +1,3 @@
-"""Tests for module correction.
-
-To execute tests:
->>> pytest -k test_correction
-"""
 
 import numpy as np
 import pytest

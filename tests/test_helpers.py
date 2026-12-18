@@ -1,4 +1,3 @@
-"""Tests for module helpers."""
 
 import numpy as np
 import pytest

@@ -1,8 +1,3 @@
-"""Tests for module ml.
-
-To execute tests:
->>> pytest -k test_ml
-"""
 
 import numpy as np
 import pytest

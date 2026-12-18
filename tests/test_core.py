@@ -1,4 +1,3 @@
-"""Tests for module core."""
 
 from itertools import combinations
 
@@ -75,6 +74,38 @@ def test_permute_2_paired_samples(
 
     if n_permutations == "all":
         n_permutations = core.count_permutations_paired_samples(2, n_meas)
+    assert null_dist.shape == (n_permutations,)
+
+
+@pytest.mark.parametrize("n_permutations", [5, 7, "all"])
+@pytest.mark.parametrize("with_replacement", [True, False])
+@pytest.mark.parametrize("stat_func", [mstats.friedmanchisquare, mstats.page_trend_test])
+@pytest.mark.parametrize("var_func", [np.max, np.min])
+def test_permute_paired_samples(
+    n_permutations,
+    with_replacement,
+    stat_func,
+    var_func,
+    n_meas=2,
+    n_groups=3,
+    n_vars=3
+):
+    """Test permutation test of several paired samples."""
+    kwargs = {}
+    if stat_func is mstats.page_trend_test:
+        kwargs["predicted_ranks"] = np.arange(1, n_groups+1)
+
+    null_dist = core.permute_paired_samples(
+        X=np.random.random((n_meas, n_groups, n_vars)),
+        n_permutations=n_permutations,
+        with_replacement=with_replacement,
+        stat_func=stat_func,
+        var_func=var_func,
+        **kwargs,
+    )
+
+    if n_permutations == "all":
+        n_permutations = core.count_permutations_paired_samples(n_groups, n_meas)
     assert null_dist.shape == (n_permutations,)
 
 

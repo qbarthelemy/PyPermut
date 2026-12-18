@@ -20,7 +20,7 @@ def permute_measurements(
 
     This generic function permutes two samples along measurement dimension.
 
-    The number of permutations is: n_meas!
+    The total number of permutations is: n_meas!
 
     Parameters
     ----------
@@ -31,7 +31,7 @@ def permute_measurements(
     x : array_like, shape (n_meas,)
         Another sample, same number of measurements as Y.
     n_permutations : int | "all"
-        Number of permutations for the permutation test.
+        Number of permutations.
         If n_permutations is "all", all possible permutations are tested.
     with_replacement : bool
         Boolean to choose the bootstrap strategy: with replacement, or without
@@ -84,7 +84,6 @@ def permute_measurements(
     return null_dist
 
 
-# TODO: generalization to S paired samples
 def permute_2_paired_samples(
     X,
     Y,
@@ -102,7 +101,7 @@ def permute_2_paired_samples(
     It applies random coeffs -1 or +1 on differences X - Y, along the
     measurement dimension.
 
-    The number of permutations is: 2**n_meas
+    The total number of permutations is: 2**n_meas
 
     Parameters
     ----------
@@ -112,7 +111,7 @@ def permute_2_paired_samples(
     Y : array_like, shape (n_meas, n_vars)
         A second sample, same dimensions as X.
     n_permutations : int | "all"
-        Number of permutations for the permutation test.
+        Number of permutations.
         If n_permutations is "all", all possible permutations are tested.
     with_replacement : bool
         Boolean to choose the bootstrap strategy: with replacement, or without
@@ -170,6 +169,76 @@ def permute_2_paired_samples(
     return null_dist
 
 
+def permute_paired_samples(
+    X,
+    n_permutations,
+    with_replacement,
+    stat_func,
+    var_func,
+    **kwargs,
+):
+    """Permute paired samples.
+
+    This generic function permutes several paired samples.
+
+    The total number of permutations is: (n_samples!)**n_meas.
+
+    Parameters
+    ----------
+    X : array_like, shape (n_meas, n_samples, n_vars)
+        The paired samples.
+        For each sample, the first dimension represents the measurements,
+        and the last dimension represents different variables.
+    n_permutations : int | "all"
+        Number of permutations.
+        If n_permutations is "all", all possible permutations are tested.
+    with_replacement : bool
+        Boolean to choose the bootstrap strategy: with replacement, or without
+        replacement. Unused if n_permutations is "all".
+    stat_func : callable
+        Function to compute the multivariate statistics (see module mstats),
+        with signature `stat_func(X)`.
+    var_func : callable
+        Function to estimate the null distribution across the several
+        variables.
+
+    Returns
+    -------
+    null_dist : array, shape (n_permutations,)
+        Statistics of the null distribution.
+    """
+    n_meas, n_samples, _ = X.shape
+
+    n_perms_max = count_permutations_paired_samples(n_samples, n_meas)
+    perms, n_perms, with_replacement = helpers.check_permutations(
+        n_perms_requested=n_permutations,
+        n_perms_max=n_perms_max,
+        with_replacement=with_replacement,
+    )
+
+    # loop on permutations to sample the null distribution
+    null_dist = np.empty(n_perms, dtype=float)
+
+    for i_perm in range(n_perms):
+        if with_replacement:
+            perm_indices = np.argsort(
+                np.random.rand(n_meas, n_samples),
+                axis=1,
+            )
+        else:
+            perm_indices = get_permutation_paired_samples(
+                n_samples,
+                n_meas,
+                perms[i_perm],
+            )
+        Xperm = np.take_along_axis(X, perm_indices[:, :, np.newaxis], axis=1)
+
+        stat = stat_func(Xperm, **kwargs)
+        null_dist[i_perm] = var_func(stat)
+
+    return null_dist
+
+
 def permute_unpaired_samples(
     X,
     n_permutations,
@@ -184,7 +253,7 @@ def permute_unpaired_samples(
     it vertically concatenates samples into C, and then, it permutes C along
     its measurement dimension.
 
-    For S samples X1 ... XS, the number of permutations is:
+    For S samples X1 ... XS, the total number of permutations is:
     (n_meas_X1 + ... + n_meas_XS)! / (n_meas_X1! * ... * n_meas_XS!)
 
     Parameters
@@ -195,7 +264,7 @@ def permute_unpaired_samples(
         (which can be different for each sample), and the second dimension
         represents different variables (identical for all samples).
     n_permutations : int | "all"
-        Number of permutations for the permutation test.
+        Number of permutations.
         If n_permutations is "all", all possible permutations are tested.
     with_replacement : bool
         Boolean to choose the bootstrap strategy: with replacement, or without
@@ -404,6 +473,30 @@ def get_permutation_2_paired_samples(n_meas, perm_number):
     perm_coeffs = 1 - 2 * np.array(bin_coeffs)[:, np.newaxis]
 
     return perm_coeffs
+
+
+def get_permutation_paired_samples(n_samples, n_meas, perm_number):
+    """Return the indices to permute paired samples, for each measurement.
+
+    perm_number is decomposed in base n_samples!: each digit is the
+    permutation number of the samples for one measurement.
+    The null permutation corresponds to perm_number = 0.
+
+    Parameters
+    ----------
+    n_samples : int
+        Number of paired samples.
+    n_meas : int
+        Number of measurements of paired samples.
+    perm_number : int
+        Number indicating the permutation index.
+    """
+    n_perms_meas = factorial(n_samples)
+    perm_idx = np.empty((n_meas, n_samples), dtype=int)
+    for m in range(n_meas):
+        perm_number, digit = divmod(int(perm_number), n_perms_meas)
+        perm_idx[m] = get_permutation_measurements(n_samples, digit)
+    return perm_idx
 
 
 def _unrank_combination(n, k, rank):
