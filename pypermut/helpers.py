@@ -25,8 +25,7 @@ def check_array(X, X_name):
 
     if X.ndim > 2:
         raise ValueError(
-            "Invalid number of dimensions ndim={} for input {}."
-            .format(X.ndim, X_name)
+            f"Invalid number of dimensions ndim={X.ndim} for input {X_name}."
         )
 
     if X.ndim != 2:
@@ -58,7 +57,7 @@ def check_paired_arrays(X, Y):
     if X.shape != Y.shape:
         raise ValueError(
             "Inputs X and Y do not have compatible dimensions: "
-            "X is of dimension {} while Y is {}.".format(X.shape, Y.shape)
+            f"X is of dimension {X.shape} while Y is {Y.shape}."
         )
 
     return X, Y
@@ -87,7 +86,7 @@ def check_unpaired_arrays(X, Y):
     if X.shape[1] != Y.shape[1]:
         raise ValueError(
             "Inputs X and Y do not have the same number of variables: "
-            "X is of dimension {} while Y is {}.".format(X.shape, Y.shape)
+            f"X is of dimension {X.shape} while Y is {Y.shape}."
         )
 
     return X, Y
@@ -180,8 +179,8 @@ def check_n_permutations(n_permutations):
     """
     if not isinstance(n_permutations, Integral):
         raise ValueError(
-            "Parameter n_permutations must be an integer. "
-            f"Got {type(n_permutations)}."
+            "Parameter n_permutations must be an integer, "
+            f"got {type(n_permutations)}."
         )
     if n_permutations < 1:
         raise ValueError("Parameter n_permutations must be at least 1.")

@@ -423,8 +423,10 @@ def get_permutation_measurements(n_meas, perm_number):
     level = len(sequence)
     level_size = factorial(level)
     if perm_number < 0 or perm_number >= level_size:
-        raise IndexError("Permutation number {} is out of range [0 ... {}]."
-                         .format(perm_number, level_size))
+        raise IndexError(
+            f"Permutation number {perm_number} is out of range [0 ... "
+            f"{level_size}]."
+        )
 
     indices = list(range(level))
     permutation = []
@@ -462,8 +464,11 @@ def get_permutation_2_paired_samples(n_meas, perm_number):
         Permutation coefficients, containing 1 and -1.
     """
     if perm_number < 0 or perm_number >= 2**n_meas:
-        raise IndexError("Permutation number {} is out of range [0 ... {}]."
-                         .format(perm_number, 2**n_meas))
+        raise IndexError(
+            f"Permutation number {perm_number} is out of range [0 ... "
+            f"{2**n_meas}]."
+        )
+
     # transform number into binary
     bin_coeffs = np.fromiter(
         np.binary_repr(perm_number, width=n_meas),
@@ -568,8 +573,10 @@ def get_permutation_unpaired_samples(list_meas, perm_number):
     perm_number = int(perm_number)
     n_perms_max = count_permutations_unpaired_samples(list_meas)
     if perm_number < 0 or perm_number >= n_perms_max:
-        raise IndexError("Permutation number {} is out of range [0 ... {}]."
-                         .format(perm_number, n_perms_max))
+        raise IndexError(
+            f"Permutation number {perm_number} is out of range [0 ... "
+            f"{n_perms_max}]."
+        )
 
     remaining = list(range(sum(list_meas)))
     permuted_indices = []

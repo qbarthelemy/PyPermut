@@ -79,7 +79,9 @@ def test_permute_2_paired_samples(
 
 @pytest.mark.parametrize("n_permutations", [5, 7, "all"])
 @pytest.mark.parametrize("with_replacement", [True, False])
-@pytest.mark.parametrize("stat_func", [mstats.friedmanchisquare, mstats.page_trend_test])
+@pytest.mark.parametrize("stat_func",
+    [mstats.friedmanchisquare, mstats.page_trend_test]
+)
 @pytest.mark.parametrize("var_func", [np.max, np.min])
 def test_permute_paired_samples(
     n_permutations,
@@ -105,7 +107,9 @@ def test_permute_paired_samples(
     )
 
     if n_permutations == "all":
-        n_permutations = core.count_permutations_paired_samples(n_groups, n_meas)
+        n_permutations = core.count_permutations_paired_samples(
+            n_groups, n_meas
+        )
     assert null_dist.shape == (n_permutations,)
 
 

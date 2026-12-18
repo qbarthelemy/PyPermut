@@ -84,7 +84,8 @@ def permutation_corr(
         if x.ndim != 1 or x.shape[0] != n_meas:
             raise ValueError(
                 "Inputs Y and x do not have compatible dimensions: "
-                "Y is of dimension {} while x is {}.".format(Y.shape, x.shape))
+                f"Y is of dimension {Y.shape} while x is {x.shape}."
+            )
 
     if corr in ["pearson", "pearsonr"]:
         corr_func = mstats.pearsonr
