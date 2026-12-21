@@ -106,6 +106,11 @@ def permutation_corr(
         side=side,
     )
 
+    helpers.warn_smallest_pvalue(
+        Rmax,
+        core.count_permutation_measurements(n_meas),
+    )
+
     # compute the real R statistics
     Rstats = Rstats_ = corr_func(np.c_[x, Y])
     if side == "two":
@@ -195,6 +200,11 @@ def permutation_ttest_rel(
         stat_func=mstats.studentt_rel,
         var_func=np.nanmax,
         side=side,
+    )
+
+    helpers.warn_smallest_pvalue(
+        tmax,
+        core.count_permutations_paired_samples(2, X.shape[0]),
     )
 
     # compute the real t statistics
@@ -290,6 +300,11 @@ def permutation_ttest_ind(
         side=side,
     )
 
+    helpers.warn_smallest_pvalue(
+        tmax,
+        core.count_permutations_unpaired_samples([X.shape[0], Y.shape[0]]),
+    )
+
     # compute the real t statistics
     tstats = tstats_ = stat_func(
         np.concatenate((X, Y), axis=0),
@@ -377,6 +392,12 @@ def permutation_wilcoxon(
         zero_method=zero_method,
     )
 
+    helpers.warn_smallest_pvalue(
+        Tmin,
+        core.count_permutations_paired_samples(2, X.shape[0]),
+        tail="left",
+    )
+
     # compute the real T statistics
     Tstats = mstats.wilcoxon(X - Y, zero_method)
     # compare it to the Tmin distribution with a left-sided test,
@@ -452,6 +473,12 @@ def permutation_mannwhitneyu(
         side="one",
     )
 
+    helpers.warn_smallest_pvalue(
+        Umin,
+        core.count_permutations_unpaired_samples([X.shape[0], Y.shape[0]]),
+        tail="left",
+    )
+
     # compute the real U statistics
     Ustats = mstats.mannwhitneyu(
         np.concatenate((X, Y), axis=0),
@@ -525,6 +552,11 @@ def permutation_f_oneway(
 
     # number of measurements for each sample / group
     list_meas = helpers.get_list_meas(X)
+    helpers.warn_smallest_pvalue(
+        Fmax,
+        core.count_permutations_unpaired_samples(list_meas),
+    )
+
     # compute the real F statistics
     Fstats = mstats.f_oneway(np.concatenate(X, axis=0), list_meas)
     # compare it to the Fmax distribution with a right-sided test,
@@ -595,6 +627,11 @@ def permutation_kruskal(
     )
 
     list_meas = helpers.get_list_meas(X)
+    helpers.warn_smallest_pvalue(
+        Hmax,
+        core.count_permutations_unpaired_samples(list_meas),
+    )
+
     # compute the real H statistics
     Hstats = mstats.kruskal(np.concatenate(X, axis=0), list_meas)
     # compare it to the Hmax distribution with a right-sided test,
@@ -663,6 +700,11 @@ def permutation_friedmanchisquare(
         with_replacement=with_replacement,
         stat_func=mstats.friedmanchisquare,
         var_func=np.nanmax,
+    )
+
+    helpers.warn_smallest_pvalue(
+        chi2max,
+        core.count_permutations_paired_samples(X.shape[1], X.shape[0]),
     )
 
     # compute the real chi2 statistics
@@ -755,6 +797,11 @@ def permutation_page(
         stat_func=mstats.page_trend_test,
         var_func=np.nanmax,
         predicted_ranks=predicted_ranks,
+    )
+
+    helpers.warn_smallest_pvalue(
+        Lmax,
+        core.count_permutations_paired_samples(n_groups, n_meas),
     )
 
     # compute the real L statistics

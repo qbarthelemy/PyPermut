@@ -1,9 +1,12 @@
 
+import warnings
+
 import numpy as np
 import pytest
 import scipy.stats as stats
 
 import pypermut.core as core
+import pypermut.helpers as helpers
 import pypermut.stats as ppstats
 
 np.random.seed(17)
@@ -620,7 +623,7 @@ def test_permutation_ttest_ind_args(
 
 def test_permutation_ttest_ind_errors(n_meas_X=5, n_meas_Y=6, n_vars=3):
     """Check permutation_ttest_ind errors."""
-    ppstats.permutation_ttest_ind([1, 2, 3, 4], [5, 6, 7, 9])
+    ppstats.permutation_ttest_ind([1, 2, 3, 4], [5, 6, 7, 9], n=1)
 
     with pytest.raises(ValueError):  # not same n_vars
         ppstats.permutation_ttest_ind(
@@ -1555,3 +1558,67 @@ def test_permutation_page_rates(
     tpr = sum(true_positives) / n_reps
     assert fpr < alpha
     assert tpr > 1. - alpha
+
+
+def _best_case(name, n_meas, side):
+    """Data giving the smallest p-value, with the call of the test."""
+    rng = np.random.RandomState(42)
+    if name == "corr":
+        Y = np.cumsum(rng.rand(n_meas, 1) + 0.1, axis=0)
+        return lambda: ppstats.permutation_corr(
+            Y, n="all", side=side, return_dist=True)
+    if name in ("ttest_rel", "wilcoxon"):
+        X = rng.rand(n_meas, 1) + 2
+        Y = rng.rand(n_meas, 1)
+        if name == "ttest_rel":
+            return lambda: ppstats.permutation_ttest_rel(
+                X, Y, n="all", side=side, return_dist=True)
+        return lambda: ppstats.permutation_wilcoxon(
+            X, Y, n="all", return_dist=True)
+    if name in ("ttest_ind", "mannwhitneyu"):
+        X = rng.rand(n_meas, 1) + 2
+        Y = rng.rand(n_meas + 1, 1)
+        if name == "ttest_ind":
+            return lambda: ppstats.permutation_ttest_ind(
+                X, Y, n="all", side=side, return_dist=True)
+        return lambda: ppstats.permutation_mannwhitneyu(
+            X, Y, n="all", return_dist=True)
+    if name == "kruskal":
+        X = [rng.rand(2 + i, 1) + 2 * i for i in range(3)]
+        return lambda: ppstats.permutation_kruskal(
+            *X, n="all", return_dist=True)
+    if name == "friedmanchisquare":
+        X = [rng.rand(n_meas, 1) + 2 * i for i in range(3)]
+        return lambda: ppstats.permutation_friedmanchisquare(
+            *X, n="all", return_dist=True)
+    raise ValueError(name)
+
+
+@pytest.mark.parametrize("name, side, tail", [
+    ("corr", "one", "right"),
+    ("corr", "two", "right"),
+    ("ttest_rel", "one", "right"),
+    ("ttest_rel", "two", "right"),
+    ("wilcoxon", None, "left"),
+    ("ttest_ind", "one", "right"),
+    ("ttest_ind", "two", "right"),
+    ("mannwhitneyu", None, "left"),
+    ("kruskal", None, "right"),
+    ("friedmanchisquare", None, "right"),
+])
+def test_permutation_smallest_pvalue(name, side, tail):
+    """Exact test: smallest p-value is reached on best-case data, and a warning
+    is emitted only when it is greater than 0.05."""
+    test = _best_case(name, 4, side)
+
+    with warnings.catch_warnings(record=True) as record:
+        warnings.simplefilter("always")
+        _, pvals, null_dist = test()
+    warned = any(
+        "smallest achievable p-value" in str(w.message) for w in record
+    )
+
+    p_smallest = helpers.get_smallest_pvalue(null_dist, tail)
+    assert pvals[0] == pytest.approx(p_smallest)
+    assert p_smallest * len(null_dist) >= 1
+    assert warned == (p_smallest > 0.05)
