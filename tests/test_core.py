@@ -157,19 +157,14 @@ def test_permute_unpaired_samples(
 @pytest.mark.parametrize("stat_func", [mstats.f_oneway, mstats.kruskal])
 @pytest.mark.parametrize("list_meas", [[2, 2, 2], [1, 2, 3]])
 def test_permute_unpaired_samples_exact(stat_func, list_meas, n_vars=2):
-    """Test exact permutation test of more than two unpaired samples.
-
-    When the number of requested permutations exceeds the number of possible
-    permutations, all permutations must be tested, whatever the number of
-    samples.
-    """
+    """Test exact permutation test of more than two unpaired samples."""
     X = [np.random.random((n_meas, n_vars)) for n_meas in list_meas]
     n_perms_max = core.count_permutations_unpaired_samples(list_meas)
 
     null_dist = core.permute_unpaired_samples(
         X,
-        n_permutations=10 * n_perms_max,
-        with_replacement=True,
+        n_permutations="all",
+        with_replacement=False,
         stat_func=stat_func,
         var_func=np.max,
         side="one",

@@ -254,6 +254,83 @@ def check_side(side):
         raise ValueError(f"Invalid value for side={side}.")
 
 
+def get_smallest_pvalue(null_dist, tail="right"):
+    """Get the smallest achievable p-value of an exact permutation test.
+
+    In an exact test, the null distribution is the same whatever the order of
+    the data, and the observed statistic is one of its values.
+    So, the smallest achievable p-value is obtained when the observed statistic
+    is the most extreme value of the null distribution: it is the proportion
+    of null values as extreme as this most extreme value.
+
+    This proportion depends on the statistic, on the side of the test (already
+    applied in the null distribution), and on the data (ties, sizes of groups).
+    For example, for a two-sided paired t-test, it is 2 / n_perms_max, because
+    flipping all signs gives the same absolute statistic.
+
+    It is meaningless for a Monte Carlo test, where the p-value can be 0.
+
+    Parameters
+    ----------
+    null_dist : array_like, shape (n_perms_max,)
+        Exact null distribution, with all possible permutations.
+    tail : {"right", "left"}, default="right"
+        Tail of the test on the null distribution:
+
+        * "right" when significance is obtained for high statistics,
+        * "left" when significance is obtained for low statistics.
+
+    Returns
+    -------
+    p_smallest : float
+        Smallest achievable p-value. NaN if null distribution is only NaN.
+    """
+    null_dist = np.asarray(null_dist)
+    if np.all(np.isnan(null_dist)):
+        return np.nan
+
+    if tail == "right":
+        n_extreme = np.sum(null_dist >= np.nanmax(null_dist))
+    elif tail == "left":
+        n_extreme = np.sum(null_dist <= np.nanmin(null_dist))
+    else:
+        raise ValueError(f"Invalid value for tail={tail}.")
+
+    return n_extreme / len(null_dist)
+
+
+def warn_smallest_pvalue(null_dist, n_perms_max, tail="right", alpha=0.05):
+    """Warn when the smallest achievable p-value of an exact test is too high.
+
+    A warning is emitted only when the smallest achievable p-value is greater
+    than alpha, ie when the exact test can never be significant at level alpha.
+    Nothing is done for a Monte Carlo test, ie when the null distribution
+    does not contain all possible permutations.
+
+    Parameters
+    ----------
+    null_dist : array_like, shape (n_perms,)
+        Null distribution.
+    n_perms_max : int
+        Maximum number of possible permutations for the test.
+    tail : {"right", "left"}, default="right"
+        Tail of the test on the null distribution.
+    alpha : float, default=0.05
+        Significance level.
+    """
+    if len(null_dist) != n_perms_max:
+        return
+
+    p_smallest = get_smallest_pvalue(null_dist, tail)
+    if np.isnan(p_smallest) or p_smallest <= alpha:
+        return
+    warnings.warn(
+        "Exact test with all possible permutations: the smallest achievable "
+        f"p-value is {p_smallest:.4g}, greater than {alpha}, so this test can "
+        "never be significant. Increase the number of measurements."
+    )
+
+
 def center(X, axis=0):
     """Center data along an axis, to improve numerical stability.
 
