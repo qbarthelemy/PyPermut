@@ -94,8 +94,7 @@ def permutation_corr(
     else:
         raise ValueError(f"Invalid value for corr={corr}.")
 
-    if side not in ["one", "two"]:
-        raise ValueError(f"Invalid value for side={side}.")
+    helpers.check_side(side)
 
     # under the null hypothesis, sample the Rmax distribution
     Rmax = core.permute_measurements(
@@ -186,9 +185,7 @@ def permutation_ttest_rel(
     .. [2] https://en.wikipedia.org/wiki/Student's_t-test#Dependent_t-test_for_paired_samples
     """  # noqa
     X, Y = helpers.check_paired_arrays(X, Y)
-
-    if side not in ["one", "two"]:
-        raise ValueError(f"Invalid value for side={side}.")
+    helpers.check_side(side)
 
     # under the null hypothesis, sample the tmax distribution
     tmax = core.permute_2_paired_samples(
@@ -276,9 +273,7 @@ def permutation_ttest_ind(
     .. [3] https://en.wikipedia.org/wiki/Welch's_t-test
     """  # noqa
     X, Y = helpers.check_unpaired_arrays(X, Y)
-
-    if side not in ["one", "two"]:
-        raise ValueError(f"Invalid value for side={side}.")
+    helpers.check_side(side)
 
     if equal_var:
         stat_func = mstats.studentt_ind
