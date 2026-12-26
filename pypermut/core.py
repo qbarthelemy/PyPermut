@@ -133,7 +133,7 @@ def permute_2_paired_samples(
     null_dist : array, shape (n_permutations,)
         Statistics of the null distribution.
     """
-    D = X - Y
+    D = helpers.paired_differences(X, Y)
     n_meas = D.shape[0]
 
     n_perms_max = count_permutations_paired_samples(2, n_meas)

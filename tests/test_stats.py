@@ -457,6 +457,22 @@ def test_permutation_ttest_rel_args(
     assert pvals.shape == (n_vars,)
 
 
+@pytest.mark.parametrize("test", (
+    ppstats.permutation_ttest_rel, ppstats.permutation_wilcoxon,
+))
+@pytest.mark.parametrize("dtype, offset", ((np.uint8, 0), (np.uint64, 2**63)))
+def test_paired_unsigned_counts(test, dtype, offset):
+    x = np.full(8, 10.)
+    y = np.array([9, 12, 7, 14, 5, 16, 3, 18], dtype=float)
+    expected = test(x, y, n="all", return_dist=True)
+    result = test(
+        x.astype(dtype) + offset, y.astype(dtype) + offset, n="all",
+        return_dist=True,
+    )
+    for actual, ref in zip(result, expected):
+        np.testing.assert_allclose(actual, ref)
+
+
 def test_permutation_ttest_rel_errors(n_meas=5, n_vars=3):
     """Check permutation_ttest_rel errors."""
     with pytest.raises(ValueError):  # not same n_meas
