@@ -323,6 +323,15 @@ def test_permutation_corr_errors(n_meas=5, n_vars=3):
         )
 
 
+def test_permutation_corr_spearman_ties():
+    # Of the 120 orderings, 28 give |rho| >= 0.7, including 12 at 0.7.
+    rho, pvals = ppstats.permutation_corr(
+        [0, 2, 3, 1, 4], corr="spearman", n="all", side="two",
+    )
+    np.testing.assert_allclose(rho, [0.7])
+    np.testing.assert_allclose(pvals, [28 / 120])
+
+
 @pytest.mark.parametrize("corr_func", ("pearson", "spearman"))
 def test_permutation_corr_rates(
     corr_func,
