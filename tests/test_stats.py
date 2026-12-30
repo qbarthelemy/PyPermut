@@ -323,6 +323,20 @@ def test_permutation_corr_errors(n_meas=5, n_vars=3):
         )
 
 
+@pytest.mark.parametrize("side, p_expected", [
+    ("one", 14 / 120),
+    ("two", 28 / 120),
+])
+def test_permutation_corr_spearman_null_ties(side, p_expected):
+    """Permutations with equal rho must be counted as ties in the null
+    distribution, whatever the rounding errors."""
+    rho, pvals = ppstats.permutation_corr(
+        [0, 2, 3, 1, 4], corr="spearman", n="all", side=side,
+    )
+    np.testing.assert_allclose(rho, [0.7])
+    np.testing.assert_allclose(pvals, [p_expected])
+
+
 @pytest.mark.parametrize("corr_func", ("pearson", "spearman"))
 def test_permutation_corr_rates(
     corr_func,

@@ -43,7 +43,14 @@ def spearmanr(xY):
     rho : array, shape (n_vars,)
         The statistics rho between x and variables of Y.
     """
-    return pearsonr(stats.rankdata(xY, axis=0))
+    # Centered ranks are multiples of 1/2, so their sums of products are exact:
+    # permutations with equal rho give strictly equal floats.
+    # Normalizing ranks first would round them differently,
+    # and break ties in the null distribution.
+    ranks = stats.rankdata(xY, axis=0)
+    ranks -= (len(ranks) + 1) / 2
+    sums_sq = np.sum(ranks ** 2, axis=0)
+    return (ranks[:, 0] @ ranks[:, 1:]) / np.sqrt(sums_sq[0] * sums_sq[1:])
 
 
 def studentt_rel(D):
