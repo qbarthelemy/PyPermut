@@ -45,7 +45,7 @@ def spearmanr(xY):
     """
     # Centered ranks are multiples of 1/2, so their sums of products are exact:
     # permutations with equal rho give strictly equal floats.
-	# Normalizing ranks first would round them differently,
+    # Normalizing ranks first would round them differently,
     # and break ties in the null distribution.
     ranks = stats.rankdata(xY, axis=0)
     ranks -= (len(ranks) + 1) / 2
