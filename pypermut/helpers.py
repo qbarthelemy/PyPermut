@@ -64,6 +64,22 @@ def check_paired_arrays(X, Y):
     return X, Y
 
 
+def paired_differences(X, Y):
+    """Subtract paired observations without wrapping integer counts."""
+    X, Y = np.asarray(X), np.asarray(Y)
+    if X.dtype.kind not in "iu" or Y.dtype.kind not in "iu":
+        return X - Y
+    if max(X.itemsize, Y.itemsize) < 8:
+        return np.subtract(X, Y, dtype=np.int64)
+
+    # Subtract large integers exactly before converting. Casting the inputs
+    # to float first can erase small differences above 2**53.
+    diff = np.subtract(X, Y, dtype=object)
+    if np.any(np.abs(diff) > np.iinfo(np.int64).max):
+        return diff.astype(float)
+    return diff.astype(np.int64)
+
+
 def check_unpaired_arrays(X, Y):
     """Check the second dimension of unpaired samples.
 

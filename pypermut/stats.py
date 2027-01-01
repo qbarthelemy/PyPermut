@@ -208,7 +208,7 @@ def permutation_ttest_rel(
     )
 
     # compute the real t statistics
-    tstats = tstats_ = mstats.studentt_rel(X - Y)
+    tstats = tstats_ = mstats.studentt_rel(helpers.paired_differences(X, Y))
     if side == "two":
         tstats_ = np.abs(tstats_)
     # compare them to the tmax distribution with a right-sided test,
@@ -399,7 +399,7 @@ def permutation_wilcoxon(
     )
 
     # compute the real T statistics
-    Tstats = mstats.wilcoxon(X - Y, zero_method)
+    Tstats = mstats.wilcoxon(helpers.paired_differences(X, Y), zero_method)
     # compare it to the Tmin distribution with a left-sided test,
     # because significance is obtained for low T stats
     pvals = np.array([
